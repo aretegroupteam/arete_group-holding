@@ -60,3 +60,35 @@ document.querySelectorAll('#grupo>div,#guia,#faq,#institucional').forEach(el=>ob
 function turn(){let offset=$('#layers').getBoundingClientRect().top/innerHeight;$('#layers').style.setProperty('--turn',Math.min(20,Math.max(-20,(offset-.3)*45))+'deg')}
 addEventListener('scroll',turn);turn()
 }
+
+const toggle=$('#toggle')
+function menu(open){
+  toggle.setAttribute('aria-expanded',String(open))
+  toggle.textContent=open?'Fechar':'Menu'
+  $('#menu').classList.toggle('expanded',open)
+}
+toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
+document.addEventListener('click',e=>{if(e.target!==toggle)menu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
+$('#finish').onclick=$('#access').onclick
+$('#switcher').addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(active+(e.key==='ArrowLeft'?-1:1))
+})
+if(!reduced){
+  const reveal=new IntersectionObserver(events=>{
+    for(const e of events)if(e.isIntersecting){
+      e.target.classList.add('entered')
+      reveal.unobserve(e.target)
+    }
+  })
+  reveal.observe($('#closing'))
+  if(matchMedia('(pointer:fine)').matches){
+    document.addEventListener('pointermove',e=>{
+      const b=e.target.closest('.cta,#access')
+      if(!b)return
+      const r=b.getBoundingClientRect()
+      b.style.translate=(e.clientX-r.left-r.width/2)*.1+'px '+(e.clientY-r.top-r.height/2)*.16+'px'
+      b.onpointerleave=()=>b.style.translate=''
+    })
+  }
+}
