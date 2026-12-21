@@ -4,15 +4,59 @@ const data=[
 ['Obras','Construção','Acompanhe várias obras no mesmo painel. Compare o andamento das tarefas com o cronograma, organize compras e confira os gastos de cada projeto.','arete-obras-manager','#146d79','M3 35h34M6 35V12l16-7v30M22 14l12 5v16M11 16l6-2m-6 8 6-2m-6 8 6-2M27 22h3m-3 6h3','Obras Manager',['Orçamento e financeiro','Cronograma e tarefas','Compras e suprimentos']],
 ['Wealth','Investimentos','A Arete Wealth reúne educação financeira, organização patrimonial e tecnologia para quem quer planejar seus investimentos com uma visão de longo prazo.','arete-wealth-dist','#702f53','M3 29 15 17l7 6L37 7M26 7h11v11M4 35h32','Patrimônio',['Educação financeira','Inteligência patrimonial','Visão de longo prazo']]]
 const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>',url=i=>'https://'+data[i][3]+'.vercel.app/'
-function select(i,scroll){
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+const opening=$('#opening')
+function dismiss(){opening.remove()}
+opening.onclick=dismiss
+if(reduced||location.hash)dismiss()
+else {setTimeout(dismiss,3100);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
+const previews=[
+'<small>ARETE ACADEMY　 /　 ACCESS</small><strong>Entenda seu dinheiro.<br><i>Decida com autonomia.</i></strong><div class="book"><span>Fundamentos</span><span>Investimentos</span><span>Ativos digitais</span></div>',
+'<small>ARETE GROUP</small><div class="login"><b>Sistema Interno de Gestão</b><span>E-mail</span><span>Senha</span><b>Entrar no sistema</b></div>',
+'<small>ARETE OBRAS　　 Gestão　 Planos　 Segurança</small><strong>Suas obras em um só lugar.</strong><div class="chart">Cronograma <span></span>Orçamento <span></span>Compras <span></span></div>',
+'<small>AW　 /　 ARETE WEALTH</small><strong>Seu patrimônio.<br><i>Uma visão maior.</i></strong><div class="rings"></div><b>Educação. Tecnologia. Perspectiva.</b>']
+const goals=[
+['Aprender sobre dinheiro','Comece pelo módulo de fundamentos da Academy. Use seu orçamento mensal como ponto de partida antes de avançar para alocação de ativos e segurança digital.'],
+['Acessar a área comercial','Se você faz parte da equipe de vendas, abra o sistema interno. Na primeira visita, procure a opção de cadastro abaixo do formulário de entrada.'],
+['Organizar uma obra','Comece pelo orçamento do projeto. No Obras Manager, acompanhe as compras e o cronograma para identificar a tempo uma etapa que esteja ficando mais cara ou demorando além do previsto.'],
+['Planejar meu patrimônio','Explore a seção Ecossistema da Wealth para conhecer as modalidades da plataforma e entender como elas relacionam educação financeira e planejamento de longo prazo.']]
+let active=0
+function select(i,scroll=false){
+active=(i+4)%4;i=active
 const [name,area,copy,slug,tone,path,title,items]=data[i],detail=$('#detail')
 document.querySelectorAll('#verticais button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-detail.style.cssText='--tone:'+tone+';--shade:'+tone+'61;--accent:color-mix(in srgb,'+tone+',white 44%)'
-detail.innerHTML='<div><label>'+area+'</label><h2>Arete '+name+'</h2><p>'+copy+'</p>'+('<a class="cta" target="_blank" rel="noopener" href="'+url(i)+'">Acessar '+name+'</a>')+'</div><article>'+icon(path)+'<b>'+title+'</b>'+items.map(x=>'<div>'+x+'</div>').join('')+'</article>'
-if(scroll){$('#verticais').scrollIntoView();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)detail.animate([{opacity:.4,transform:'translateY(15px)'},{}],400)}
+document.querySelectorAll('#marks span').forEach((b,j)=>b.classList.toggle('on',i===j))
+document.body.style.setProperty('--tone',tone)
+detail.innerHTML=`<div><label>${area}</label><h2>Arete ${name}</h2><p>${copy}</p><ul>${items.map(x=>'<li>'+x+'</li>').join('')}</ul><a class="cta" target="_blank" rel="noopener" href="${url(i)}">Acessar ${name}</a></div>
+<div class="stage"><div class="screen"><div class="bar">● ● ●　 ${slug}.vercel.app</div><div class="mock m${i}">${previews[i]}</div></div><small>Prévia ilustrativa · ${title}</small></div>`
+if(scroll)$('#verticais').scrollIntoView()
+if(!reduced){
+$('.screen').animate([{opacity:.2,transform:'perspective(900px) translateX(10%) rotateY(-42deg)'},{}],650)
+$('.stage').onpointermove=e=>{let r=e.currentTarget.getBoundingClientRect();$('.screen').style.transform='perspective(950px) rotateY('+((e.clientX-r.left)/r.width*24-12)+'deg) rotateX('+(9-(e.clientY-r.top)/r.height*18)+'deg)'}
+$('.stage').onpointerleave=()=>$('.screen').style.transform=''
 }
-data.forEach(([name,,,,,path],i)=>{
+}
+function recommend(i){
+document.querySelectorAll('#goals button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+$('#answer').innerHTML='<h3>Arete '+data[i][0]+'</h3><p>'+goals[i][1]+'</p><button class="cta">Ver na vitrine</button>'
+$('#answer button').onclick=()=>{select(i,true);$('#verticais button[aria-pressed=true]').focus({preventScroll:true})}
+}
+data.forEach(([name,,,,tone,path],i)=>{
 let b=document.createElement('button');b.innerHTML=icon(path)+'Arete '+name;b.onclick=()=>select(i,true);$('#verticais').append(b)
 $('#links').innerHTML+='<a target="_blank" rel="noopener" href="'+url(i)+'">Arete '+name+'</a>'
+$('#marks').append(document.createElement('span'))
+let g=document.createElement('button');g.textContent=goals[i][0];g.onclick=()=>recommend(i);$('#goals').append(g)
+let plate=document.createElement('button');plate.style.cssText='--i:'+i+';--ink:'+tone;plate.innerHTML=icon(path)+'<span>'+name+'</span>';plate.onclick=()=>select(i,true);$('#layers').append(plate)
 })
-select(0,false);$('#access').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
+select(0);recommend(0)
+$('#access').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
+$('#next').onclick=()=>select(active+1);$('#prev').onclick=()=>select(active-1)
+let start
+$('#detail').ontouchstart=e=>start=e.touches[0]
+$('#detail').ontouchend=e=>{let t=e.changedTouches[0],d=t.clientX-start.clientX;if(Math.abs(d)>55&&Math.abs(d)>Math.abs(t.clientY-start.clientY))select(active-Math.sign(d))}
+if(!reduced){
+let observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.animate([{opacity:0,transform:'translateY(44px)'},{}],{duration:800,easing:'ease-out'});observer.unobserve(target)}}))
+document.querySelectorAll('#grupo>div,#guia,#faq,#institucional').forEach(el=>observer.observe(el))
+function turn(){let offset=$('#layers').getBoundingClientRect().top/innerHeight;$('#layers').style.setProperty('--turn',Math.min(20,Math.max(-20,(offset-.3)*45))+'deg')}
+addEventListener('scroll',turn);turn()
+}
