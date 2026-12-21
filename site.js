@@ -9,7 +9,7 @@ const opening=$('#opening')
 function dismiss(){opening.remove()}
 opening.onclick=dismiss
 if(reduced||location.hash)dismiss()
-else {setTimeout(dismiss,3100);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
+else {setTimeout(dismiss,2200);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
 const previews=[
 '<small>ARETE ACADEMY　 /　 ACCESS</small><strong>Entenda seu dinheiro.<br><i>Decida com autonomia.</i></strong><div class="book"><span>Fundamentos</span><span>Investimentos</span><span>Ativos digitais</span></div>',
 '<small>ARETE GROUP</small><div class="login"><b>Sistema Interno de Gestão</b><span>E-mail</span><span>Senha</span><b>Entrar no sistema</b></div>',
@@ -22,7 +22,7 @@ const goals=[
 ['Planejar meu patrimônio','Explore a seção Ecossistema da Wealth para conhecer as modalidades da plataforma e entender como elas relacionam educação financeira e planejamento de longo prazo.']]
 const stops=[...document.querySelectorAll('main section')]
 const names=['Início','O grupo','Ecossistema','Verticais','Guia','Acesso']
-const world={progress:0,focus:-1,paused:reduced,hover:-1,open:select}
+const world={data,progress:0,focus:-1,paused:reduced,hover:-1,open:select}
 const dialog=$('#detail')
 let page=-1, active=0
 function go(i){stops[i].scrollIntoView()}
@@ -31,6 +31,7 @@ stops.forEach((section,i)=>{
 })
 function update(){
   world.progress=Math.min(5,Math.max(0,scrollY/stops[0].offsetHeight))
+  $('#pins').inert=world.progress>.2
   const i=Math.round(world.progress)
   if(page!==i){
     page=i
@@ -41,6 +42,17 @@ function update(){
   stops.forEach((s,j)=>s.style.opacity=Math.max(0,1-Math.abs(j-world.progress)*2.5))
   world.draw?.()
 }
+// Each stop shares one timeline, including direct hash navigation.
+gsap.registerPlugin(ScrollTrigger)
+const view=world.view={orbit:0,elevation:.54,range:1,offset:0,exhibit:0,lux:22}
+const path=gsap.timeline({defaults:{duration:1,ease:'power1.inOut'},scrollTrigger:{
+  trigger:'main',start:'top top',end:'bottom bottom',scrub:true,onUpdate:update,onRefresh:update
+}})
+path.to(view,{orbit:.54,elevation:.29,range:.59,offset:.23,lux:31})
+    .to(view,{orbit:-.42,elevation:.84,range:1.06,offset:-.24,lux:19})
+    .to(view,{orbit:0,elevation:.22,range:1,offset:0,exhibit:1,lux:16})
+    .to(view,{orbit:.48,elevation:.42,range:.84,offset:.23,exhibit:0,lux:27})
+    .to(view,{orbit:0,elevation:.25,range:.61,offset:0,lux:39})
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
@@ -52,7 +64,7 @@ document.addEventListener('click',e=>{
 function select(i){
   active=(i+4)%4
   const [name,area,copy,slug,tone,path,title,items]=data[active]
-  world.focus=active
+  world.focus=active;world.hover=-1
   world.draw?.()
   dialog.style.setProperty('--tone',tone)
   $('#content').innerHTML=`<small>${area}</small><h2>Arete ${name}</h2><p>${copy}</p>
@@ -62,6 +74,7 @@ function select(i){
   <a class="cta" href="${url(active)}" target="_blank" rel="noopener">Acessar ${name}</a>`
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
+  if(!world.paused)gsap.fromTo('#content',{opacity:0,y:8},{opacity:1,y:0,delay:.18,duration:.4,overwrite:true})
 }
 dialog.onclose=()=>{world.focus=-1;world.hover=-1;world.draw?.()}
 $('#prev').onclick=()=>select(active-1)
@@ -76,12 +89,13 @@ $('#help').onclick=()=>$('#info').showModal()
 function recommend(i){
   document.querySelectorAll('#goals button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
   $('#answer').innerHTML='<p>'+goals[i][1]+'</p><button class="cta">Conhecer Arete '+data[i][0]+'</button>'
-  $('#answer button').onclick=()=>{go(3);select(i)}
+  $('#answer button').onclick=()=>{select(i)}
 }
 data.forEach(([name,area,,,tone,path],i)=>{
   const b=document.createElement('button')
   b.innerHTML=icon(path)+name
   b.onclick=()=>select(i)
+  const pin=document.createElement('button');pin.textContent=name;pin.onclick=b.onclick;pin.onpointerenter=()=>{world.hover=i;world.draw?.()};pin.onpointerleave=()=>{world.hover=-1;world.draw?.()};$('#pins').append(pin)
   b.onpointerenter=()=>world.hover=i
   b.onpointerleave=()=>world.hover=-1
   $('#choices').append(b)
