@@ -5,22 +5,41 @@
 <meta property="og:description" content="Encontre a plataforma para aprender, vender, construir ou planejar seu patrimônio.">
 <link rel="icon" href="arete.svg">
 <link rel="stylesheet" href="style.css">
-<a class="skip" href="#verticais">Ir para as verticais</a><div id="opening"><div>Sua jornada <em>inicia aqui.</em></div><button>Pular abertura</button></div>
-<header id="inicio"><a class="brand" href="#inicio"><svg width="50" height="46" viewBox="0 0 50 46" fill="currentColor"><path d="M1 43 23 2h4L10 43zm13 0 12-26 3 7-5 11h10l4 8zm27 0L28 12l2-5 20 36z"/></svg><span>ARETE<small>GROUP</small></span></a><nav id="menu" aria-label="Principal"><a href="#verticais">Verticais</a><a href="#grupo">O grupo</a><a href="#guia">Por onde começar</a><a href="#faq">Dúvidas</a></nav><button id="toggle" aria-expanded="false" aria-controls="menu">Menu</button><button id="access">Acessar plataformas</button></header>
-<main><section class="hero"><div class="intro"><label>Arete Group</label><h1><span>Evolução com</span> <em>propósito.</em></h1><p>Quatro verticais para quem busca aprender, vender, investir e construir com mais clareza.</p><a class="cta" href="#verticais">Explorar verticais</a></div>
-<div class="universe"><div class="orbit"></div><canvas aria-hidden="true"></canvas></div><button id="motion" aria-label="Pausar animação"></button></section>
-<div class="showroom"><div id="verticais" aria-label="Selecionar vertical"></div>
-<section id="detail" aria-live="polite"></section>
-<div id="switcher"><button id="prev">Anterior</button><div id="marks"></div><button id="next">Próxima</button></div>
-</div><section id="grupo"><div><label>O grupo</label><h2>O que une as <em>quatro verticais?</em></h2><p>Quem administra uma obra precisa entender os custos. Quem começa a investir precisa conhecer o próprio orçamento. Nos dois casos, o desafio é transformar o que se aprende em uma decisão concreta.</p><p>Reunimos quatro plataformas para que cada pessoa ou equipe possa começar pela decisão que tem em mãos, do primeiro planejamento financeiro à gestão de um negócio.</p></div><div class="depth"><div id="layers"></div></div></section>
-<section id="guia"><label>Guia de escolha</label><h2>O que você quer <em>fazer hoje?</em></h2><p>Escolha seu objetivo para descobrir por onde começar.</p><div id="goals"></div><div id="answer" aria-live="polite"></div></section>
-<section id="faq"><label>Perguntas frequentes</label><h2>Antes de começar</h2>
+
+<body>
+<canvas aria-hidden="true"></canvas>
+<div id="veil"></div>
+<header>
+<a class="brand" href="#inicio"><img src="arete.svg" alt="">ARETE <small>GROUP</small></a>
+<nav aria-label="Percurso"></nav>
+<button id="access">Plataformas</button>
+<button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+</header>
+<main>
+<section id="inicio"><div class="caption">
+<h1>Evolução com <em>propósito.</em></h1>
+<p>Educação, gestão, obras e investimentos em um só grupo.</p>
+<a class="cta" href="#grupo">Iniciar percurso</a></div></section>
+<section id="grupo"><div class="side">
+<small>O grupo</small><h2>Da ideia à <em>prática.</em></h2>
+<p>Quem administra uma obra precisa entender os custos. Quem começa a investir precisa conhecer o próprio orçamento.</p>
+<p>Criamos a Arete para aproximar o aprendizado das decisões do dia a dia. Cada vertical oferece um ponto de partida diferente.</p>
+<a class="cta" href="#universo">Conhecer o ecossistema</a></div></section>
+<section id="universo"><div class="side right"><small>Ecossistema</small><h2>Quatro partes de <em>um todo.</em></h2>
+<p>Na Academy, você estuda finanças. Na Wealth, explora o planejamento do patrimônio. A Gestão recebe a equipe comercial e a Obras reúne os projetos da construção.</p>
+<a class="cta" href="#verticais">Explorar verticais</a></div></section>
+<section id="verticais"><div class="gallery"><small>Galeria Arete</small><h2>Escolha uma <em>vertical.</em></h2></div><div id="choices"></div></section>
+<section id="guia"><div class="side"><small>Guia de escolha</small><h2>Por onde <em>começar?</em></h2><div id="goals"></div><div id="answer" aria-live="polite"></div></div></section>
+<section id="fim"><div class="caption"><h2>Seu próximo <em>passo.</em></h2><button class="cta" id="finish">Escolher plataforma</button><button id="help">Dúvidas e políticas</button></div></section>
+</main>
+<footer><button id="motion" aria-label="Pausar animação">Ⅱ</button><span id="current"></span><button id="advance">Continuar</button></footer>
+<dialog id="platforms" aria-label="Plataformas"><button class="close" aria-label="Fechar">×</button><h2>Plataformas</h2><div id="links"></div></dialog>
+<dialog id="detail" aria-label="Detalhes da vertical"><button class="close" aria-label="Fechar">×</button><div id="content" aria-live="polite"></div><div class="switch"><button id="prev">Anterior</button><button id="next">Próxima</button></div></dialog>
+<dialog id="info" aria-label="Dúvidas e políticas"><button class="close" aria-label="Fechar">×</button><section id="faq"><label>Perguntas frequentes</label><h2>Antes de começar</h2>
 <details><summary>Qual a diferença entre Academy e Wealth?</summary><p>A Academy organiza o estudo em uma sequência de aulas e exercícios. A Wealth apresenta uma visão mais ampla de como a educação e a tecnologia podem ajudar na organização do patrimônio ao longo do tempo.</p></details>
 <details><summary>Preciso criar uma conta para explorar as verticais?</summary><p>A vitrine é aberta a quem acessa esta página. Cada plataforma administra seu próprio cadastro. Para entrar no sistema de gestão comercial, use a opção de acesso da equipe.</p></details>
 <details><summary>Posso acompanhar mais de uma obra?</summary><p>Sim. O Arete Obras reúne projetos em um único painel. Você pode consultar o cronograma de cada obra e comparar o avanço das tarefas com os gastos previstos.</p></details>
 <details><summary>Onde encontro os planos e as condições de acesso?</summary><p>Abra a vertical na vitrine e consulte as condições diretamente no site da plataforma. A formação Access da Academy ainda está em desenvolvimento.</p></details></section>
-<section id="closing"><div class="halo"></div><label>Arete Group</label><h2>Onde começa<br><em>a sua jornada?</em></h2><button class="cta" id="finish">Escolher plataforma</button></section>
-<section id="institucional"><label>Institucional</label><details><summary>Privacidade</summary><p>Esta página não solicita cadastro nem instala cookies próprios. Ao abrir uma plataforma, consulte o aviso de privacidade disponível nela.</p></details><details><summary>Regras de uso</summary><p>Cada plataforma tem condições próprias de acesso. Use apenas sua conta e mantenha suas credenciais em sigilo.</p></details></section></main>
-<footer>© 2026 Arete Group<a href="#inicio">Voltar ao início</a></footer>
-<dialog aria-label="Acessar plataformas"><button id="close" aria-label="Fechar">×</button><h2>Plataformas</h2><div id="links"></div></dialog>
-<script src="site.js"></script><script defer src="art.js"></script></html>
+<section id="institucional"><label>Institucional</label><details><summary>Privacidade</summary><p>Esta página não solicita cadastro nem instala cookies próprios. Ao abrir uma plataforma, consulte o aviso de privacidade disponível nela.</p></details><details><summary>Regras de uso</summary><p>Cada plataforma tem condições próprias de acesso. Use apenas sua conta e mantenha suas credenciais em sigilo.</p></details></section></dialog>
+<div id="opening">Sua jornada <em>inicia aqui.</em><button>Pular abertura</button></div>
+<script src="site.js"></script></body></html>

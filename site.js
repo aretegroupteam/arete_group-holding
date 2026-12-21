@@ -20,75 +20,88 @@ const goals=[
 ['Acessar a área comercial','Se você faz parte da equipe de vendas, abra o sistema interno. Na primeira visita, procure a opção de cadastro abaixo do formulário de entrada.'],
 ['Organizar uma obra','Comece pelo orçamento do projeto. No Obras Manager, acompanhe as compras e o cronograma para identificar a tempo uma etapa que esteja ficando mais cara ou demorando além do previsto.'],
 ['Planejar meu patrimônio','Explore a seção Ecossistema da Wealth para conhecer as modalidades da plataforma e entender como elas relacionam educação financeira e planejamento de longo prazo.']]
-let active=0
-function select(i,scroll=false){
-active=(i+4)%4;i=active
-const [name,area,copy,slug,tone,path,title,items]=data[i],detail=$('#detail')
-document.querySelectorAll('#verticais button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-document.querySelectorAll('#marks span').forEach((b,j)=>b.classList.toggle('on',i===j))
-document.body.style.setProperty('--tone',tone)
-detail.innerHTML=`<div><label>${area}</label><h2>Arete ${name}</h2><p>${copy}</p><ul>${items.map(x=>'<li>'+x+'</li>').join('')}</ul><a class="cta" target="_blank" rel="noopener" href="${url(i)}">Acessar ${name}</a></div>
-<div class="stage"><div class="screen"><div class="bar">● ● ●　 ${slug}.vercel.app</div><div class="mock m${i}">${previews[i]}</div></div><small>Prévia ilustrativa · ${title}</small></div>`
-if(scroll)$('#verticais').scrollIntoView()
-if(!reduced){
-$('.screen').animate([{opacity:.2,transform:'perspective(900px) translateX(10%) rotateY(-42deg)'},{}],650)
-$('.stage').onpointermove=e=>{let r=e.currentTarget.getBoundingClientRect();$('.screen').style.transform='perspective(950px) rotateY('+((e.clientX-r.left)/r.width*24-12)+'deg) rotateX('+(9-(e.clientY-r.top)/r.height*18)+'deg)'}
-$('.stage').onpointerleave=()=>$('.screen').style.transform=''
-}
-}
-function recommend(i){
-document.querySelectorAll('#goals button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-$('#answer').innerHTML='<h3>Arete '+data[i][0]+'</h3><p>'+goals[i][1]+'</p><button class="cta">Ver na vitrine</button>'
-$('#answer button').onclick=()=>{select(i,true);$('#verticais button[aria-pressed=true]').focus({preventScroll:true})}
-}
-data.forEach(([name,,,,tone,path],i)=>{
-let b=document.createElement('button');b.innerHTML=icon(path)+'Arete '+name;b.onclick=()=>select(i,true);$('#verticais').append(b)
-$('#links').innerHTML+='<a target="_blank" rel="noopener" href="'+url(i)+'">Arete '+name+'</a>'
-$('#marks').append(document.createElement('span'))
-let g=document.createElement('button');g.textContent=goals[i][0];g.onclick=()=>recommend(i);$('#goals').append(g)
-let plate=document.createElement('button');plate.style.cssText='--i:'+i+';--ink:'+tone;plate.innerHTML=icon(path)+'<span>'+name+'</span>';plate.onclick=()=>select(i,true);$('#layers').append(plate)
+const stops=[...document.querySelectorAll('main section')]
+const names=['Início','O grupo','Ecossistema','Verticais','Guia','Acesso']
+const world={progress:0,focus:-1,paused:reduced,hover:-1,open:select}
+const dialog=$('#detail')
+let page=-1, active=0
+function go(i){stops[i].scrollIntoView()}
+stops.forEach((section,i)=>{
+  $('nav').innerHTML+='<a href="#'+section.id+'">'+names[i]+'</a>'
 })
-select(0);recommend(0)
-$('#access').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
-$('#next').onclick=()=>select(active+1);$('#prev').onclick=()=>select(active-1)
-let start
-$('#detail').ontouchstart=e=>start=e.touches[0]
-$('#detail').ontouchend=e=>{let t=e.changedTouches[0],d=t.clientX-start.clientX;if(Math.abs(d)>55&&Math.abs(d)>Math.abs(t.clientY-start.clientY))select(active-Math.sign(d))}
-if(!reduced){
-let observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.animate([{opacity:0,transform:'translateY(44px)'},{}],{duration:800,easing:'ease-out'});observer.unobserve(target)}}))
-document.querySelectorAll('#grupo>div,#guia,#faq,#institucional').forEach(el=>observer.observe(el))
-function turn(){let offset=$('#layers').getBoundingClientRect().top/innerHeight;$('#layers').style.setProperty('--turn',Math.min(20,Math.max(-20,(offset-.3)*45))+'deg')}
-addEventListener('scroll',turn);turn()
-}
-
-const toggle=$('#toggle')
-function menu(open){
-  toggle.setAttribute('aria-expanded',String(open))
-  toggle.textContent=open?'Fechar':'Menu'
-  $('#menu').classList.toggle('expanded',open)
-}
-toggle.onclick=()=>menu(toggle.getAttribute('aria-expanded')!=='true')
-document.addEventListener('click',e=>{if(e.target!==toggle)menu(false)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
-$('#finish').onclick=$('#access').onclick
-$('#switcher').addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(active+(e.key==='ArrowLeft'?-1:1))
-})
-if(!reduced){
-  const reveal=new IntersectionObserver(events=>{
-    for(const e of events)if(e.isIntersecting){
-      e.target.classList.add('entered')
-      reveal.unobserve(e.target)
-    }
-  })
-  reveal.observe($('#closing'))
-  if(matchMedia('(pointer:fine)').matches){
-    document.addEventListener('pointermove',e=>{
-      const b=e.target.closest('.cta,#access')
-      if(!b)return
-      const r=b.getBoundingClientRect()
-      b.style.translate=(e.clientX-r.left-r.width/2)*.1+'px '+(e.clientY-r.top-r.height/2)*.16+'px'
-      b.onpointerleave=()=>b.style.translate=''
-    })
+function update(){
+  world.progress=Math.min(5,Math.max(0,scrollY/stops[0].offsetHeight))
+  const i=Math.round(world.progress)
+  if(page!==i){
+    page=i
+    $('nav').querySelectorAll('a').forEach((a,j)=>a.setAttribute('aria-current',i===j?'location':'false'))
+    $('#current').textContent=names[i]
+    $('#advance').textContent=i===5?'Voltar ao início':'Continuar'
   }
+  stops.forEach((s,j)=>s.style.opacity=Math.max(0,1-Math.abs(j-world.progress)*2.5))
+  world.draw?.()
 }
+addEventListener('scroll',update,{passive:true})
+addEventListener('resize',update)
+update()
+$('#advance').onclick=()=>go((page+1)%6)
+$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
+document.addEventListener('click',e=>{
+ if(e.target!==$('#menu')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)}
+})
+function select(i){
+  active=(i+4)%4
+  const [name,area,copy,slug,tone,path,title,items]=data[active]
+  world.focus=active
+  world.draw?.()
+  dialog.style.setProperty('--tone',tone)
+  $('#content').innerHTML=`<small>${area}</small><h2>Arete ${name}</h2><p>${copy}</p>
+  <div class="preview"><div class="mock m${active}">${previews[active]}</div></div>
+  <small class="note">Prévia ilustrativa · ${title}</small>
+  <ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul>
+  <a class="cta" href="${url(active)}" target="_blank" rel="noopener">Acessar ${name}</a>`
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+}
+dialog.onclose=()=>{world.focus=-1;world.hover=-1;world.draw?.()}
+$('#prev').onclick=()=>select(active-1)
+$('#next').onclick=()=>select(active+1)
+dialog.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))select(active+(e.key==='ArrowLeft'?-1:1))}
+let start
+dialog.ontouchstart=e=>start=e.touches[0]
+dialog.ontouchend=e=>{const d=e.changedTouches[0];if(start&&Math.abs(d.clientX-start.clientX)>60&&Math.abs(d.clientY-start.clientY)<50)select(active+(d.clientX>start.clientX?-1:1))}
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.close())
+$('#access').onclick=$('#finish').onclick=()=>$('#platforms').showModal()
+$('#help').onclick=()=>$('#info').showModal()
+function recommend(i){
+  document.querySelectorAll('#goals button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+  $('#answer').innerHTML='<p>'+goals[i][1]+'</p><button class="cta">Conhecer Arete '+data[i][0]+'</button>'
+  $('#answer button').onclick=()=>{go(3);select(i)}
+}
+data.forEach(([name,area,,,tone,path],i)=>{
+  const b=document.createElement('button')
+  b.innerHTML=icon(path)+name
+  b.onclick=()=>select(i)
+  b.onpointerenter=()=>world.hover=i
+  b.onpointerleave=()=>world.hover=-1
+  $('#choices').append(b)
+  const g=document.createElement('button')
+  g.textContent=goals[i][0];g.onclick=()=>recommend(i)
+  $('#goals').append(g)
+  $('#links').innerHTML+='<a target="_blank" rel="noopener" href="'+url(i)+'">Arete '+name+'<span>'+area+'</span></a>'
+})
+recommend(0)
+function motion(){
+ $('#motion').textContent=world.paused?'▷':'Ⅱ'
+ $('#motion').setAttribute('aria-label',world.paused?'Animar percurso':'Pausar animação')
+ document.body.classList.toggle('paused',world.paused)
+ world.draw?.()
+}
+$('#motion').onclick=()=>{world.paused=!world.paused;motion()}
+motion()
+import('./art.js').then(m=>m.init(world)).catch(error=>{
+ console.warn(error)
+ document.body.classList.add('lite')
+ import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})
+ $('#motion').hidden=true
+})
