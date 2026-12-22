@@ -340,3 +340,18 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
  #offer p{font-size:clamp(.9rem,3.9vw,1rem)}
 }
 @media(max-height:460px){#opening img{width:13vh}}
+.contacts{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:16px;font:normal .95rem Arial,sans-serif;color:#e0e6ef}
+.contacts a{display:inline-flex;align-items:center;gap:9px;min-height:44px;pointer-events:auto}
+.contacts svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.contacts a:is(:hover,:focus-visible){color:white;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+ #fim .caption{bottom:max(10%,64px);max-height:calc(100dvh - 158px);overflow:auto;pointer-events:auto}
+ #fim .caption>*{flex-shrink:0}
+ #fim h2{margin:0 0 18px}
+ .contacts{flex-direction:column;gap:0;margin-top:6px}
+}
+@media(max-height:680px){
+ #fim h2{font-size:clamp(2rem,7vw,3rem);margin-bottom:10px}
+ #fim .contacts{margin-top:2px}
+ #fim #finish,#fim #help{margin-block:2px}
+}
