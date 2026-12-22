@@ -25,8 +25,15 @@ function whatsapp(message){
 }
 function studio(){
  const tabs=document.querySelector('#serviceList'),rail=document.querySelector('#projectRail')
- let active=1, preview=-1, last=Date.now()
- const stage=$('#portfolio'), offer=$('#offer')
+ const offer=$('#offer')
+ const art=[
+  '<div class="window architect"><b>FORMA　/　ARQUITETURA</b><strong>Espaços<br>que inspiram.</strong><i>Conheça o estúdio　↗</i></div>',
+  '<div class="window shop"><b>ÉLAN　　 /　　 COLEÇÃO</b><strong>Essência<br>de âmbar.</strong><i>Adicionar à sacola　＋</i><u>ÉLAN</u></div>',
+  '<div class="window system"><b>ARETE　　 /　　 VISÃO GERAL</b><strong>Receita mensal</strong><svg viewBox="0 0 270 65"><path fill="#88cafa26" stroke="#92d2ff" d="M0 54L30 39 48 44 88 20 120 35 152 25 180 30 220 8 240 16 270 2V65H0Z"/></svg></div>',
+  '<div class="window hub"><b>ESTÚDIO　 /　 01</b><strong>Todos os canais.</strong><i>Portfólio　↗</i><i>Contato　↗</i><i>Agenda　↗</i></div>',
+  '<div class="phone"><b>LM</b><strong>@luizamoraes</strong><i>Minha loja</i><i>Agendamentos</i><i>Fale comigo</i></div>',
+  '<div class="stationery"><strong>V</strong><b>V E R O</b></div><div class="swatch"></div>'
+ ]
  function tilt(el){
   el.onpointermove=e=>{
    if(world.paused||e.pointerType!=='mouse')return
@@ -36,20 +43,36 @@ function studio(){
   }
   el.onpointerleave=()=>{el.style.removeProperty('--yaw');el.style.removeProperty('--pitch')}
  }
- tilt(offer)
  function showService(i){
   const [title,headline,copy,items,related]=services[i]
-  Array.from(tabs.children).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
-  $('#offer').innerHTML=`<h3>${headline}</h3><p>${copy}</p><ul>${items.split('|').map(x=>'<li>'+x+'</li>').join('')}</ul>
+
+  $('#offer').innerHTML=`<div><small>Arete Tech · ${title}</small><h3>${headline}</h3><p>${copy}</p><ul>${items.split('|').map(x=>'<li>'+x+'</li>').join('')}</ul></div>
   <div class="actions"><a class="cta" target="_blank" rel="noopener" href="${whatsapp('Gostaria de um orçamento para '+title.toLowerCase()+'.')}">Pedir orçamento</a><a href="#portfolio" id="related">Ver exemplo</a></div>`
-  if(!world.paused)offer.animate([{opacity:.65,transform:'perspective(950px) translateZ(-70px) rotateY(-12deg)'},{}],380)
   $('#related').onclick=()=>showProject(related)
  }
- function showProject(index){
-  active=(index+projects.length)%projects.length
+ function showWork(i){
+  const [title,category,brief,result,url]=projects[i]
+
+  $('#workSample').innerHTML=`<div><small>${category}</small><h3>${title}</h3><p>${brief} ${result}</p></div><div class="actions">
+  <a class="cta" target="_blank" rel="noopener" href="${url}">Ver projeto ↗</a>
+  <a target="_blank" rel="noopener" href="${whatsapp('Vi o projeto '+title+' no portfólio e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
+ }
+ function carousel(rail,entries,panel,count,previous,next,render,cover,initial){
+ const stage=rail.closest('section'),total=entries.length
+ let active=initial,preview=-1,last=Date.now()
+ function describe(i){
+  if(preview===i)return
+  preview=i
+  Array.from(rail.children).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+  render(i)
+  count.textContent=(i+1)+' de '+total
+  if(!world.paused)panel.animate([{opacity:.55,transform:'translateY(5px)'},{}],220)
+ }
+ function selectCard(index){
+  active=(index+total)%total
   last=Date.now()
   Array.from(rail.children).forEach((b,n)=>{
-   const total=projects.length, half=Math.floor(total/2)
+   const half=Math.floor(total/2)
    const d=(n-active+total+half)%total-half
    b.dataset.slot=Math.max(-2,Math.min(2,d))
    b.inert=Math.abs(d)>1
@@ -57,45 +80,36 @@ function studio(){
   })
   describe(active)
  }
- function describe(i){
-  if(preview===i)return
-  preview=i
-  const [title,category,brief,result,url]=projects[i]
-  Array.from(rail.children).forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
-  $('#workSample').innerHTML=`<div><small>${category}</small><h3>${title}</h3><p>${brief} ${result}</p></div><div class="actions">
-  <a class="cta" target="_blank" rel="noopener" href="${url}">Ver projeto ↗</a>
-  <a target="_blank" rel="noopener" href="${whatsapp('Vi o projeto '+title+' no portfólio e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
-  $('#count').textContent=(i+1)+' de '+projects.length
-  if(!world.paused)$('#workSample').animate([{opacity:.55,transform:'translateY(5px)'},{}],220)
- }
- services.forEach(([title],i)=>{
-  const b=document.createElement('button');b.textContent=title;b.onclick=()=>showService(i);tabs.append(b)
- })
- projects.forEach(([title],i)=>{
+ entries.forEach(([title],i)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','Mostrar '+title);tilt(b)
-  b.innerHTML=`<img draggable="false" src="portfolio/${i}.jpg" alt=""><span>${title}</span>`
+  b.innerHTML=`${cover(i)}<span>${title}</span>`
   b.addEventListener("pointermove",e=>{if(e.pointerType==='mouse')describe(i)})
   b.onfocus=()=>describe(i)
-  b.onclick=()=>showProject(i);rail.append(b)
+  b.onclick=()=>selectCard(i);rail.append(b)
  })
  let startX=null
  rail.ontouchstart=e=>{startX=e.touches[0].clientX}
  rail.ontouchend=e=>{
   const dx=e.changedTouches[0].clientX-startX
-  if(Math.abs(dx)>45)showProject(active-Math.sign(dx))
+  if(Math.abs(dx)>45)selectCard(active-Math.sign(dx))
  }
  stage.addEventListener('pointerdown',()=>last=Date.now())
  setInterval(()=>{
-  if(!stage.inert&&!document.hidden&&!world.paused&&!document.querySelector('dialog[open]')&&
-    !stage.matches(':focus-within')&&!stage.querySelector('#projectRail:hover,#workSample:hover,.workHead:hover')&&Date.now()-last>7500)showProject(active+1)
+  if(!stage.inert&&!opening.isConnected&&!document.hidden&&!world.paused&&!document.querySelector('dialog[open]')&&
+    !stage.matches(':focus-within')&&!stage.querySelector('.spread:hover')&&Date.now()-last>7500)selectCard(active+1)
  },500)
- $('#backWork').onclick=()=>showProject(preview-1)
- $('#forwardWork').onclick=()=>showProject(preview+1)
- $('#portfolio').onkeydown=e=>{
+ previous.onclick=()=>selectCard(preview-1)
+ next.onclick=()=>selectCard(preview+1)
+ stage.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-  e.preventDefault();showProject(active+(e.key==='ArrowRight'?1:-1));rail.children[active].focus({preventScroll:true})
+  e.preventDefault();selectCard(active+(e.key==='ArrowRight'?1:-1));rail.children[active].focus({preventScroll:true})
  }
+ selectCard(initial)
+ return selectCard
+ }
+ const showProject=carousel(rail,projects,$('#workSample'),$('#count'),$('#backWork'),$('#forwardWork'),showWork,i=>`<img draggable="false" src="portfolio/${i}.jpg" alt="">`,1)
+ carousel(tabs,services,offer,$('#serviceCount'),$('#prevService'),$('#nextService'),showService,i=>`<div aria-hidden="true" class="art scene${i}">${art[i]}</div>`,0)
  $('#talk').href=whatsapp('Quero conversar sobre um projeto sob medida.')
- showService(0);showProject(active)
+
 }

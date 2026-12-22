@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 
 <body>
+<div id="opening"><img src="arete.svg" alt="Arete Group"><span>Sua jornada</span> <em>inicia aqui.</em><button>Pular abertura</button></div>
 <canvas aria-hidden="true"></canvas>
 <div id="veil"></div>
 <header>
@@ -30,8 +31,8 @@
 <a class="cta" href="#verticais">Explorar verticais</a></div></section>
 <section id="verticais"><div class="gallery"><small>Galeria Arete</small><h2>Escolha uma <em>vertical.</em></h2></div><div id="choices"></div></section>
 <section id="servicos" class="studio"><div class="spread">
-<small>Arete Tech</small><h2>Serviços digitais</h2>
-<div class="offers"><div id="serviceList" aria-label="Escolha um serviço"></div><div id="offer" aria-live="polite"></div></div>
+<div class="workHead"><h2>Serviços digitais</h2><div class="actions"><button id="prevService" aria-label="Serviço anterior">Anterior</button><span id="serviceCount"></span><button id="nextService" aria-label="Próximo serviço">Próximo</button></div></div>
+<div id="serviceList" aria-label="Escolha um serviço"></div><div id="offer" aria-live="polite"></div>
 </div></section>
 <section id="portfolio" class="studio"><div class="spread">
 <div class="workHead"><h2>Portfólio</h2><div class="actions"><button id="backWork" aria-label="Projeto anterior">Anterior</button><span id="count"></span><button id="forwardWork" aria-label="Próximo projeto">Próximo</button></div></div>
@@ -53,5 +54,4 @@
 <details><summary>Posso acompanhar mais de uma obra?</summary><p>Sim. O Arete Obras reúne projetos em um único painel. Você pode consultar o cronograma de cada obra e comparar o avanço das tarefas com os gastos previstos.</p></details>
 <details><summary>Onde encontro os planos e as condições de acesso?</summary><p>Abra a vertical na vitrine e consulte as condições diretamente no site da plataforma. A formação Access da Academy ainda está em desenvolvimento.</p></details></section>
 <section id="institucional"><label>Institucional</label><details><summary>Privacidade</summary><p>Esta página não solicita cadastro nem instala cookies próprios. Ao abrir uma plataforma, consulte o aviso de privacidade disponível nela.</p></details><details><summary>Regras de uso</summary><p>Cada plataforma tem condições próprias de acesso. Use apenas sua conta e mantenha suas credenciais em sigilo.</p></details></section></dialog>
-<div id="opening">Sua jornada <em>inicia aqui.</em><button>Pular abertura</button></div>
 <script src="gsap.min.js"></script><script src="ScrollTrigger.min.js"></script><script src="studio.js"></script><script src="site.js"></script></body></html>

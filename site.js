@@ -8,8 +8,8 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const opening=$('#opening')
 function dismiss(){opening.remove()}
 opening.onclick=dismiss
-if(reduced||location.hash)dismiss()
-else {setTimeout(dismiss,2200);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
+if(reduced)setTimeout(dismiss,1400)
+else {setTimeout(dismiss,3150);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
 const previews=[
 '<small>ARETE ACADEMY　 /　 ACCESS</small><strong>Entenda seu dinheiro.<br><i>Decida com autonomia.</i></strong><div class="book"><span>Fundamentos</span><span>Investimentos</span><span>Ativos digitais</span></div>',
 '<small>ARETE GROUP</small><div class="login"><b>Sistema Interno de Gestão</b><span>E-mail</span><span>Senha</span><b>Entrar no sistema</b></div>',
