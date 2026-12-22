@@ -1,6 +1,6 @@
 # Arete Group
 
-Site institucional em português com seis ambientes 3D e acesso às verticais Academy, Gestão, Obras e Wealth.
+Site institucional em português com oito seções, incluindo seis ambientes 3D e acesso às verticais Academy, Tech, Obras e Wealth.
 
 ## Executar localmente
 
@@ -13,6 +13,7 @@ Use hospedagem estática com a raiz do repositório como diretório de publicaç
 ## Editar
 
 - `site.js` contém as verticais, os links e o guia de escolha.
+- `studio.js` define os serviços, os projetos e os links de orçamento. As imagens ficam em `portfolio/`.
 - `art.js` controla os ambientes, a câmera e as interações 3D.
 - `index.html` e `style.css` definem o conteúdo e a apresentação.
 

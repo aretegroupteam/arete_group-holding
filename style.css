@@ -213,3 +213,80 @@ header{background:linear-gradient(#0e1015ee,transparent)}
  #inicio h1{font-size:5.6dvh}
  footer{height:54px}
 }
+
+/* Commercial chapters */
+nav{gap:clamp(14px,1.75vw,32px)}
+nav a[aria-current=location]{border-bottom:1px solid #f2f4f8}
+nav a{padding:10px 0}
+#finish,.secondary{padding:13px 16px;margin-left:10px}
+.systemLink{display:block;text-align:center;margin-bottom:22px;color:#cdddf3;text-decoration:underline}
+.studio{background:#10151d;pointer-events:auto;padding:0;overflow:clip}
+#portfolio{background:linear-gradient(125deg,#0d1016,#162332)}
+.spread{position:relative;width:min(88%,1320px);margin:auto;max-height:calc(100dvh - 176px);padding:5px;overflow:auto;scrollbar-width:thin;scrollbar-color:#738094 transparent}
+.spread h2{font-size:clamp(2.4rem,min(5vw,8vh),5.7rem);margin:10px 0 3.5vh}
+.spread h3{font:normal clamp(1.85rem,3vw,3.6rem)/1.04 Georgia;margin:12px 0;letter-spacing:-.04em}
+.spread p{font-size:clamp(1rem,1.2vw,1.25rem);max-width:48ch}
+.offers,#workSample{display:grid;gap:7%;align-items:center;grid-template-columns:40% 53%}
+#serviceList{display:grid;border-top:1px solid #ffffff30}
+#serviceList button{font-size:clamp(1rem,1.55vw,1.55rem);text-align:left;border-bottom:1px solid #ffffff30;padding:clamp(12px,2.3vh,28px) 0;color:#aab4bf}
+#serviceList button[aria-pressed=true],#serviceList button:hover{color:#fff}
+#serviceList button[aria-pressed=true]:before{content:'';display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:#c5a780;margin:0 14px 3px 3px}
+#offer ul{padding:0;list-style:none;border-top:1px solid #ffffff1c;margin-bottom:3vh}
+#offer li{padding:10px 0;border-bottom:1px solid #ffffff1c;color:#c8d5e4}
+.actions,.workHead,#projectRail{display:flex;align-items:center;gap:clamp(12px,1.8vw,32px)}
+.actions a:not(.cta),.secondary{color:#e3ebf3;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8c9db1}
+.workHead{justify-content:space-between;margin-bottom:3vh}
+.workHead h2{margin:0}
+.workHead button{padding:12px 0}
+#count{font-variant-numeric:tabular-nums;color:#b2bdcc;font-size:.9rem}
+#workSample{grid-template-columns:51% 44%;gap:5%}
+.display{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.58;background:#080b11;border:1px solid #ffffff26;border-radius:8px;box-shadow:0 22px 60px #01050a6b;max-height:43vh;width:100%}
+.display img{width:100%;height:100%;min-height:0;object-fit:contain}
+#projectRail{margin-top:4vh;gap:1.2%;overflow-x:auto;position:relative;padding:4px 0;scrollbar-width:thin}
+#projectRail button{flex:0 0 8.9%;overflow:hidden;aspect-ratio:1.7;border:2px solid transparent;border-radius:4px;opacity:.55}
+#projectRail button:hover,#projectRail button[aria-pressed=true]{opacity:1;border-color:#e5eaf1}
+#projectRail img{height:100%;width:100%;object-fit:cover}
+@media(max-width:1100px){
+ #access{margin-left:auto}
+ #menu{display:block;font-size:22px;margin-left:18px}
+ nav{display:none}
+ nav.open{display:grid;position:absolute;inset:100% 0 auto;padding:12px 6vw;background:#101722;gap:0;overflow:auto;max-height:76dvh}
+ nav a{padding:12px}
+ .actions{font-size:.9rem}
+}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+ .spread{width:92%;max-height:calc(100dvh - 148px)}
+ .offers,#workSample{grid-template-columns:100%;gap:2.4vh}
+ #serviceList{grid-template-columns:1fr 1fr;column-gap:12px}
+ #serviceList button{font-size:.93rem;padding:13px 0}
+ #serviceList button[aria-pressed=true]:before{margin-right:7px;width:6px;height:6px}
+ #offer li{font-size:.91rem;padding:6px 0}
+ .spread h2{font-size:clamp(1.9rem,7vw,3rem);margin-bottom:2vh}
+ .spread h3{font-size:clamp(1.5rem,5.8vw,2.5rem);margin:8px 0}
+ .spread p{margin:10px 0 14px;line-height:1.4}
+ .workHead{margin-bottom:1.6vh;gap:8px}
+ .workHead h2{margin:0}
+ .workHead .actions,#count{font-size:.83rem;gap:9px}
+ .display{max-height:25vh;aspect-ratio:auto;height:25vh}
+ #projectRail{gap:8px;margin-top:2vh}
+ #projectRail button{flex-basis:19%}
+ .actions .cta{padding:13px 16px}
+ #grupo .side,#guia .side,#universo .side{max-height:74dvh;overflow:auto;pointer-events:auto}
+ #fim .caption{display:flex;align-items:center;flex-direction:column}
+ #finish,#help{margin:6px 0}
+}
+@media(max-height:700px){
+ .spread{max-height:calc(100dvh - 124px)}
+ .spread p{font-size:.93rem}
+ .display{height:19vh}
+ #offer li{padding:5px 0}
+ #projectRail{margin-top:10px}
+ #menu{margin-left:0}
+ .actions .cta{padding:11px 14px}
+}
+@media(max-height:540px){
+ .spread{max-height:calc(100dvh - 110px)}
+ .display{height:35vh}
+ .caption,.side{overscroll-behavior-x:contain}
+}
+@media(max-width:380px){#menu{margin-left:0}#access{font-size:.78rem;padding:10px}.actions{gap:8px}.workHead .actions{gap:6px}}

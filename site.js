@@ -1,6 +1,6 @@
 const data=[
 ['Academy','Educação financeira','A trilha Access começa pelo orçamento pessoal e avança até investimentos e custódia de ativos digitais. A formação está em desenvolvimento.','arete-academy-pied','#902d45','M2 13 20 4l18 9-18 9z M8 17v10q12 9 24 0V17M37 14v15','Access',['Aulas gravadas','Exercícios e questionários','Relatório de maturidade financeira']],
-['Tech','Gestão comercial','O sistema interno da Arete Group é a porta de entrada para a equipe comercial. Acesse com seu e-mail e senha ou solicite um cadastro na página de entrada.','aretesistem','#35577d','M5 34V22h6v12z M17 34V15h6v19z M29 34V6h6v28z','Sistema interno',['Acesso da equipe','Login com e-mail e senha','Cadastro de usuário']],
+['Tech','Tecnologia e gestão','Criamos sites, lojas virtuais, sistemas e identidades visuais para empresas. A equipe comercial também pode acessar seu sistema de gestão aqui.','aretesistem','#35577d','M5 34V22h6v12z M17 34V15h6v19z M29 34V6h6v28z','Sistema interno',['Acesso da equipe','Login com e-mail e senha','Cadastro de usuário']],
 ['Obras','Construção','Acompanhe várias obras no mesmo painel. Compare o andamento das tarefas com o cronograma, organize compras e confira os gastos de cada projeto.','arete-obras-manager','#925128','M3 35h34M6 35V12l16-7v30M22 14l12 5v16M11 16l6-2m-6 8 6-2m-6 8 6-2M27 22h3m-3 6h3','Obras Manager',['Orçamento e financeiro','Cronograma e tarefas','Compras e suprimentos']],
 ['Wealth','Investimentos','A Arete Wealth reúne educação financeira, organização patrimonial e tecnologia para quem quer planejar seus investimentos com uma visão de longo prazo.','arete-wealth-dist','#702f53','M3 29 15 17l7 6L37 7M26 7h11v11M4 35h32','Patrimônio',['Educação financeira','Inteligência patrimonial','Visão de longo prazo']]]
 const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>',url=i=>'https://'+data[i][3]+'.vercel.app/'
@@ -21,7 +21,7 @@ const goals=[
 ['Organizar uma obra','Comece pelo orçamento do projeto. No Obras Manager, acompanhe as compras e o cronograma para identificar a tempo uma etapa que esteja ficando mais cara ou demorando além do previsto.'],
 ['Planejar meu patrimônio','Explore a seção Ecossistema da Wealth para conhecer as modalidades da plataforma e entender como elas relacionam educação financeira e planejamento de longo prazo.']]
 const stops=[...document.querySelectorAll('main section')]
-const names=['Início','O grupo','Ecossistema','Verticais','Guia','Acesso']
+const names=['Início','O grupo','Ecossistema','Verticais','Serviços','Portfólio','Guia','Contato']
 const world={data,progress:0,focus:-1,paused:reduced,hover:-1,open:select}
 const dialog=$('#detail')
 let page=-1, active=0
@@ -30,16 +30,21 @@ stops.forEach((section,i)=>{
   $('nav').innerHTML+='<a href="#'+section.id+'">'+names[i]+'</a>'
 })
 function update(){
-  world.progress=Math.min(5,Math.max(0,scrollY/stops[0].offsetHeight))
+  world.progress=Math.min(stops.length-1,Math.max(0,scrollY/stops[0].offsetHeight))
   $('#pins').inert=world.progress>.2
   const i=Math.round(world.progress)
   if(page!==i){
     page=i
     $('nav').querySelectorAll('a').forEach((a,j)=>a.setAttribute('aria-current',i===j?'location':'false'))
     $('#current').textContent=names[i]
-    $('#advance').textContent=i===5?'Voltar ao início':'Continuar'
+    $('#advance').textContent=i===stops.length-1?'Voltar ao início':'Continuar'
   }
-  stops.forEach((s,j)=>s.style.opacity=Math.max(0,1-Math.abs(j-world.progress)*2.5))
+  stops.forEach((s,j)=>{
+    const delta=Math.abs(j-world.progress)
+    s.inert=j!==i
+    s.style.opacity=s.classList.contains('studio')?1:Math.max(0,1-delta*1.24)
+  })
+  world.covered=world.progress>=4&&world.progress<=5&&!dialog.open
   world.draw?.()
 }
 // Each stop shares one timeline, including direct hash navigation.
@@ -51,12 +56,16 @@ const path=gsap.timeline({defaults:{duration:1,ease:'power1.inOut'},scrollTrigge
 path.to(view,{orbit:.54,elevation:.29,range:.59,offset:.23,lux:31})
     .to(view,{orbit:-.42,elevation:.84,range:1.06,offset:-.24,lux:19})
     .to(view,{orbit:0,elevation:.22,range:1,offset:0,exhibit:1,lux:16})
+    .to(view,{orbit:.24,elevation:.4,range:1.14,offset:0,exhibit:0,lux:15})
+    .to(view,{orbit:.32,elevation:.46,range:1.08,offset:0,lux:17})
     .to(view,{orbit:.48,elevation:.42,range:.84,offset:.23,exhibit:0,lux:27})
     .to(view,{orbit:0,elevation:.25,range:.61,offset:0,lux:39})
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
-$('#advance').onclick=()=>go((page+1)%6)
+studio()
+$('#advance').onclick=()=>go((page+1)%stops.length)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}})
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 document.addEventListener('click',e=>{
  if(e.target!==$('#menu')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded',false)}
@@ -68,13 +77,16 @@ function select(i){
   world.draw?.()
   dialog.style.setProperty('--tone',tone)
   $('#content').innerHTML=`<small>${area}</small><h2>Arete ${name}</h2><p>${copy}</p>
-  <a class="cta" href="${url(active)}" target="_blank" rel="noopener">Acessar ${name}</a>
+  ${active===1?'<button class="cta" id="seeServices">Conhecer serviços</button>':''}
+  <a class="${active===1?'systemLink':'cta'}" href="${url(active)}" target="_blank" rel="noopener">${active===1?'Acesso da equipe':'Acessar '+name}</a>
   <div class="preview"><div class="mock m${active}">${previews[active]}</div></div>
   <small class="note">Prévia ilustrativa · ${title}</small>
   <ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul>
 `
+  if(active===1)$('#seeServices').onclick=()=>{dialog.close();location.hash='servicos'}
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
+  gsap.killTweensOf('#content');gsap.set('#content',{opacity:1,y:0})
   if(!world.paused)gsap.fromTo('#content',{opacity:0,y:8},{opacity:1,y:0,delay:.18,duration:.4,overwrite:true})
 }
 dialog.onclose=()=>{world.focus=-1;world.hover=-1;world.draw?.()}

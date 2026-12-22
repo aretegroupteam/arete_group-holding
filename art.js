@@ -221,6 +221,7 @@ export function init(state){
  }
  let width,height,aspect,phone,time=0,frame=0,last=0,yaw=0,tilt=0,angle=0,drag,focus=-1
  function pick(e){
+  if(state.covered)return -1
   mouse.set(e.clientX/width*2-1,1-e.clientY/height*2)
   ray.setFromCamera(mouse,camera)
   return ray.intersectObjects(targets.filter(o=>o.visible&&o.parent.visible),false)[0]?.object.userData.id??-1
@@ -297,7 +298,7 @@ export function init(state){
     const gz=phone?(i<2?-2:2):0
     b.position.set(lerp(x,gx,stage),phone?stage*(i<2?3.16:-2.8):0,lerp(z,gz,stage))
     if(i!==focus)b.position.y-=zoom*11
-    const retreat=Math.max(0,1-Math.abs(state.progress-1),state.progress-4)*(1-zoom)
+    const retreat=Math.max(0,1-Math.abs(state.progress-1),state.progress-6)*(1-zoom)
     b.scale.setScalar(1-retreat*.58)
     b.position.y-=retreat*1.5
     if(details[i]){
@@ -341,7 +342,7 @@ export function init(state){
   })
   if(state.focus>=0)mouse.set(0,0)
   renderer.render(scene,camera)
-  if(!state.paused)draw()
+  if(!state.paused&&!state.covered)draw()
  }
  state.draw=draw
  addEventListener('resize',resize)
