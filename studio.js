@@ -55,7 +55,7 @@ function studio(){
 
   $('#workSample').innerHTML=`<div><small>${category}</small><h3>${title}</h3><p>${brief} ${result}</p></div><div class="actions">
   <a class="cta" target="_blank" rel="noopener noreferrer" href="${url}">Ver projeto ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="${whatsapp('Vi o projeto '+title+' no portfólio e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
+  <a target="_blank" rel="noopener noreferrer" href="${whatsapp('Vi o projeto '+title+' na seção Projetos e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
  }
  function carousel(rail,entries,panel,count,previous,next,render,cover,initial){
  const stage=rail.closest('section'),total=entries.length
@@ -68,7 +68,7 @@ function studio(){
   stage.style.removeProperty('--beam-x')
   stage.style.removeProperty('--beam-y')
  })
- let active=initial,preview=-1,last=Date.now()
+ let active=initial,preview=-1,last=performance.now(),touching=false
  function describe(i){
   if(preview===i)return
   preview=i
@@ -77,9 +77,10 @@ function studio(){
   count.textContent=(i+1)+' de '+total
   if(!world.paused)panel.animate([{opacity:.55,transform:'translateY(5px)'},{}],220)
  }
- function selectCard(index){
+ function selectCard(index,auto=false){
+  rail.classList.toggle("autoSlide",auto)
   active=(index+total)%total
-  last=Date.now()
+  last=performance.now()
   Array.from(rail.children).forEach((b,n)=>{
    const half=Math.floor(total/2)
    const d=(n-active+total+half)%total-half
@@ -98,21 +99,31 @@ function studio(){
   reflection.setAttribute('aria-hidden','true')
   reflection.querySelector('span').remove()
   b.append(reflection)
-  b.addEventListener("pointermove",e=>{if(e.pointerType==='mouse')describe(i)})
+  b.addEventListener("pointermove",e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))describe(i)})
   b.onfocus=()=>describe(i)
   b.onclick=()=>selectCard(i);rail.append(b)
  })
  let startX=null
- rail.ontouchstart=e=>{startX=e.touches[0].clientX}
+ rail.ontouchstart=e=>{touching=true;startX=e.touches[0].clientX}
  rail.ontouchend=e=>{
+  touching=false
   const dx=e.changedTouches[0].clientX-startX
   if(Math.abs(dx)>45)selectCard(active-Math.sign(dx))
  }
- stage.addEventListener('pointerdown',()=>last=Date.now())
+ stage.addEventListener('pointerdown',()=>last=performance.now())
+ rail.ontouchcancel=()=>{touching=false}
+ // Only deliberate interaction holds the carousel. A parked cursor should not stop it.
+ stage.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse' && (e.movementX||e.movementY))last=performance.now()
+ })
  setInterval(()=>{
-  if(!stage.inert&&!opening.isConnected&&!document.hidden&&!world.paused&&!document.querySelector('dialog[open]')&&
-    !stage.matches(':focus-within')&&!stage.querySelector('.spread:hover')&&Date.now()-last>7500)selectCard(active+1)
- },500)
+  const now=performance.now()
+  if(stage.inert||opening.isConnected||document.hidden||world.paused||touching||
+    document.querySelector('dialog[open]')||stage.querySelector(':focus-visible')||
+    panel.querySelector('a:hover')||stage.querySelector('.workHead button:hover')){
+   last=now
+  }else if(now-last>=4000)selectCard(active+1,true)
+ },100)
  previous.onclick=()=>selectCard(preview-1)
  next.onclick=()=>selectCard(preview+1)
  stage.onkeydown=e=>{

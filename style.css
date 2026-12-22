@@ -358,7 +358,7 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 
 /* Studio lighting follows the pointer independently of the card geometry. */
 .studio{isolation:isolate}
-.studio::before,.studio::after{content:"";position:absolute;pointer-events:none;z-index:-1;transition:translate .85s ease-out;translate:var(--beam-x,0px) var(--beam-y,0px);animation:studioOrbit 21s ease-in-out infinite}
+.studio::before,.studio::after{content:"";position:absolute;pointer-events:none;z-index:-1;transition:translate .85s ease-out;translate:var(--beam-x,0px) var(--beam-y,0px);animation:studioOrbit 15s ease-in-out infinite}
 .studio::before{inset:0 -18% 12%;background:radial-gradient(ellipse 36% 53% at 50% 46%,#aecbe251,transparent 98%)}
 .studio::after{inset:48% -10% 19%;background:radial-gradient(ellipse 40% 30% at 50% 40%,#9ac5ed33,transparent 95%);animation-direction:reverse}
 @keyframes studioOrbit{
@@ -374,3 +374,4 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 :is(#projectRail,#serviceList)::before{content:"";position:absolute;inset:75% 0 -19%;pointer-events:none;background:radial-gradient(ellipse,#030812cb,transparent 68%)}
 .paused .studio::before,.paused .studio::after,.paused .studio .face::after,.studio[inert]::before,.studio[inert]::after,.studio[inert] .face::after{animation-play-state:paused;transition:none}
 @media(max-width:850px){.studio .reflection{opacity:.24;filter:blur(2px)}}
+:is(#projectRail,#serviceList).autoSlide button{transition-duration:1.15s,.7s,.5s}

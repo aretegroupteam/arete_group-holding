@@ -316,7 +316,9 @@ export function init(state){
   const eye=focus<0?0:focus
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
-  const drift=(phone ? .052 : .105)*Math.sin(time*.30)*(1-zoom)
+  // Keep the emblems facing the visitor and leave room for the front labels.
+  const drift=(phone ? .115 : .245)*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)
+  const clearance=1+1.35*drift*drift*front
   const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
@@ -366,7 +368,7 @@ export function init(state){
   ground.material.uniforms.studioLight.value.set(lx*1.35,-2-lz*1.5)
   floorShadow.position.y=ground.position.y+.008
   floorShadow.visible=renderer.shadowMap.enabled
-  camera.position.setFromSphericalCoords(distance,pi/2-pitch,orbit).add(target)
+  camera.position.setFromSphericalCoords(distance*clearance,pi/2-pitch,orbit).add(target)
   camera.lookAt(target)
   const side=lerp(vertical,phone?0:-.19,zoom)
   const up=lerp(lerp(phone?.132:.077,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)

@@ -21,7 +21,7 @@ const goals=[
 ['Organizar uma obra','Comece pelo orçamento do projeto. No Obras Manager, acompanhe as compras e o cronograma para identificar a tempo uma etapa que esteja ficando mais cara ou demorando além do previsto.'],
 ['Planejar meu patrimônio','Explore a seção Ecossistema da Wealth para conhecer as modalidades da plataforma e entender como elas relacionam educação financeira e planejamento de longo prazo.']]
 const stops=[...document.querySelectorAll('main section')]
-const names=['Início','O grupo','Ecossistema','Verticais','Serviços','Portfólio','Guia','Contato']
+const names=['Início','O grupo','Ecossistema','Verticais','Serviços','Projetos','Guia','Contato']
 const world={data,progress:0,focus:-1,paused:reduced,hover:-1,open:select}
 const dialog=$('#detail')
 let page=-1, active=0
