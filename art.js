@@ -93,8 +93,8 @@ export function init(state){
      float pool=exp(-dot(delta,delta));
      float fade=exp(-.0045*dot(p,p));
      vec3 surface=mix(vec3(.008,.011,.017),vec3(.016,.022,.031),fade);
-     surface+=pool*vec3(.037,.048,.063);
-     surface+=min(reflected,vec3(1.4))*(.095+.145*grazing*grazing)*fade;
+     surface+=pool*vec3(.047,.062,.082);
+     surface+=min(reflected,vec3(1.4))*(.12+.17*grazing*grazing)*fade;
     `).replace('blendOverlay( base.rgb, color )','surface')
  }
  const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
@@ -316,7 +316,7 @@ export function init(state){
   const eye=focus<0?0:focus
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
-  const drift=(phone ? .052 : .105)*Math.sin(time*.23)*(1-zoom)
+  const drift=(phone ? .052 : .105)*Math.sin(time*.30)*(1-zoom)
   const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
@@ -359,8 +359,8 @@ export function init(state){
   }
   target.set(0,lerp(.42,1.55,stage),0)
   target.lerp(v.copy(detailTarget).setY(detailTarget.y+1.15),zoom)
-  const lx=follow.x*5+Math.sin(time*.32)*1.7
-  const lz=follow.y*3+Math.cos(time*.28)*.8
+  const lx=follow.x*5+Math.sin(time*.39)*2.1
+  const lz=follow.y*3+Math.cos(time*.34)*1.05
   key.position.copy(target).add(v.set(1+lx,4.3,2.8-lz))
   sun.position.set(-7+lx*.52,12,4-lz*.72)
   ground.material.uniforms.studioLight.value.set(lx*1.35,-2-lz*1.5)

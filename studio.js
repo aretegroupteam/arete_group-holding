@@ -59,6 +59,15 @@ function studio(){
  }
  function carousel(rail,entries,panel,count,previous,next,render,cover,initial){
  const stage=rail.closest('section'),total=entries.length
+ stage.addEventListener('pointermove',e=>{
+  if(world.paused||e.pointerType!=='mouse')return
+  stage.style.setProperty('--beam-x',(e.clientX/innerWidth-.5)*42+'vw')
+  stage.style.setProperty('--beam-y',(e.clientY/innerHeight-.5)*18+'vh')
+ })
+ stage.addEventListener('pointerleave',()=>{
+  stage.style.removeProperty('--beam-x')
+  stage.style.removeProperty('--beam-y')
+ })
  let active=initial,preview=-1,last=Date.now()
  function describe(i){
   if(preview===i)return
@@ -83,7 +92,12 @@ function studio(){
  entries.forEach(([title],i)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','Mostrar '+title);tilt(b)
-  b.innerHTML=`${cover(i)}<span>${title}</span>`
+  b.innerHTML=`<div class="face">${cover(i)}<span>${title}</span></div>`
+  const reflection=b.firstElementChild.cloneNode(true)
+  reflection.className='reflection'
+  reflection.setAttribute('aria-hidden','true')
+  reflection.querySelector('span').remove()
+  b.append(reflection)
   b.addEventListener("pointermove",e=>{if(e.pointerType==='mouse')describe(i)})
   b.onfocus=()=>describe(i)
   b.onclick=()=>selectCard(i);rail.append(b)

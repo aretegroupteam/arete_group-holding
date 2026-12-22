@@ -219,7 +219,7 @@ nav a{padding:10px 0}
 .systemLink{display:block;text-align:center;margin-bottom:22px;color:#cdddf3;text-decoration:underline}
 .studio{background:#10151d;pointer-events:auto;padding:0;overflow:clip}
 #portfolio{background:linear-gradient(125deg,#0d1016,#162332)}
-.spread{position:relative;width:min(88%,1320px);margin:auto;max-height:calc(100dvh - 176px);padding:5px;overflow:auto;scrollbar-width:thin;scrollbar-color:#738094 transparent}
+.spread{position:relative;width:min(88%,1320px);margin:auto;max-height:calc(100dvh - 176px);padding:5px;overflow:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#738094 transparent}
 .spread h2{font-size:clamp(2.4rem,min(5vw,8vh),5.7rem);margin:10px 0 3.5vh}
 .spread h3{font:normal clamp(1.85rem,3vw,3.6rem)/1.04 Georgia;margin:12px 0;letter-spacing:-.04em}
 .spread p{font-size:clamp(1rem,1.2vw,1.25rem);max-width:48ch}
@@ -262,8 +262,8 @@ nav a{padding:10px 0}
 }
 @media(max-width:380px){#menu{margin-left:0}#access{font-size:.78rem;padding:10px}.actions{gap:8px}.workHead .actions{gap:6px}}
 #portfolio,#servicos{background:radial-gradient(ellipse at 55% 40%,#263548 0%,#101822 54%,#090d13 90%)}
-:is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip}
-:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:hidden;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,0 16px 28px #0009;transition:transform .68s cubic-bezier(.22,.76,.22,1),opacity .4s,filter .35s;transform:translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
+:is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip;overflow-clip-margin:8vh;clip-path:inset(-8% 0 -20%)}
+:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,0 16px 28px #0009;transition:transform .68s cubic-bezier(.22,.76,.22,1),opacity .4s,filter .35s;transform:translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
 :is(#projectRail,#serviceList) [data-slot="0"]{z-index:2}
 :is(#projectRail,#serviceList) [data-slot="-1"]{--x:-74%;--angle:32deg}
 :is(#projectRail,#serviceList) [data-slot="1"]{--x:74%;--angle:-32deg}
@@ -355,3 +355,22 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
  #fim .contacts{margin-top:2px}
  #fim #finish,#fim #help{margin-block:2px}
 }
+
+/* Studio lighting follows the pointer independently of the card geometry. */
+.studio{isolation:isolate}
+.studio::before,.studio::after{content:"";position:absolute;pointer-events:none;z-index:-1;transition:translate .85s ease-out;translate:var(--beam-x,0px) var(--beam-y,0px);animation:studioOrbit 21s ease-in-out infinite}
+.studio::before{inset:0 -18% 12%;background:radial-gradient(ellipse 36% 53% at 50% 46%,#aecbe251,transparent 98%)}
+.studio::after{inset:48% -10% 19%;background:radial-gradient(ellipse 40% 30% at 50% 40%,#9ac5ed33,transparent 95%);animation-direction:reverse}
+@keyframes studioOrbit{
+ 0%,100%{transform:translate(-13vw,1vh)}
+ 32%{transform:translate(2vw,-5vh)}
+ 58%{transform:translate(13vw,0)}
+ 81%{transform:translate(0,4vh)}
+}
+.studio .face,.studio .reflection{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.studio .face::after{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 34%,#e1efff23 49%,transparent 64%);background-size:250% 100%;animation:glide 12s ease-in-out infinite alternate;box-shadow:inset 0 1px 0 #ffffff42}
+@keyframes glide{from{background-position:100% 0}to{background-position:0 0}}
+.studio .reflection{top:calc(100% + 6px);bottom:auto;height:100%;transform-origin:top;transform:translateY(68%) scaleY(-.68);opacity:.32;filter:blur(3px);mask-image:linear-gradient(to top,#000,transparent 34%)}
+:is(#projectRail,#serviceList)::before{content:"";position:absolute;inset:75% 0 -19%;pointer-events:none;background:radial-gradient(ellipse,#030812cb,transparent 68%)}
+.paused .studio::before,.paused .studio::after,.paused .studio .face::after,.studio[inert]::before,.studio[inert]::after,.studio[inert] .face::after{animation-play-state:paused;transition:none}
+@media(max-width:850px){.studio .reflection{opacity:.24;filter:blur(2px)}}
