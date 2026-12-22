@@ -239,13 +239,6 @@ nav a{padding:10px 0}
 .workHead h2{margin:0}
 .workHead button{padding:12px 0}
 #count{font-variant-numeric:tabular-nums;color:#b2bdcc;font-size:.9rem}
-#workSample{grid-template-columns:51% 44%;gap:5%}
-.display{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.58;background:#080b11;border:1px solid #ffffff26;border-radius:8px;box-shadow:0 22px 60px #01050a6b;max-height:43vh;width:100%}
-.display img{width:100%;height:100%;min-height:0;object-fit:contain}
-#projectRail{margin-top:4vh;gap:1.2%;overflow-x:auto;position:relative;padding:4px 0;scrollbar-width:thin}
-#projectRail button{flex:0 0 8.9%;overflow:hidden;aspect-ratio:1.7;border:2px solid transparent;border-radius:4px;opacity:.55}
-#projectRail button:hover,#projectRail button[aria-pressed=true]{opacity:1;border-color:#e5eaf1}
-#projectRail img{height:100%;width:100%;object-fit:cover}
 @media(max-width:1100px){
  #access{margin-left:auto}
  #menu{display:block;font-size:22px;margin-left:18px}
@@ -267,9 +260,6 @@ nav a{padding:10px 0}
  .workHead{margin-bottom:1.6vh;gap:8px}
  .workHead h2{margin:0}
  .workHead .actions,#count{font-size:.83rem;gap:9px}
- .display{max-height:25vh;aspect-ratio:auto;height:25vh}
- #projectRail{gap:8px;margin-top:2vh}
- #projectRail button{flex-basis:19%}
  .actions .cta{padding:13px 16px}
  #grupo .side,#guia .side,#universo .side{max-height:74dvh;overflow:auto;pointer-events:auto}
  #fim .caption{display:flex;align-items:center;flex-direction:column}
@@ -278,15 +268,48 @@ nav a{padding:10px 0}
 @media(max-height:700px){
  .spread{max-height:calc(100dvh - 124px)}
  .spread p{font-size:.93rem}
- .display{height:19vh}
  #offer li{padding:5px 0}
- #projectRail{margin-top:10px}
  #menu{margin-left:0}
  .actions .cta{padding:11px 14px}
 }
 @media(max-height:540px){
  .spread{max-height:calc(100dvh - 110px)}
- .display{height:35vh}
  .caption,.side{overscroll-behavior-x:contain}
 }
 @media(max-width:380px){#menu{margin-left:0}#access{font-size:.78rem;padding:10px}.actions{gap:8px}.workHead .actions{gap:6px}}
+#portfolio,#servicos{background:radial-gradient(ellipse at 55% 40%,#263548 0%,#101822 54%,#090d13 90%)}
+#projectRail{position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip}
+#projectRail button{position:absolute;width:43%;height:85%;overflow:hidden;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,0 16px 28px #0009;transition:transform .68s cubic-bezier(.22,.76,.22,1),opacity .4s,filter .35s;transform:translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
+#projectRail [data-slot="0"]{z-index:2}
+#projectRail [data-slot="-1"]{--x:-74%;--angle:32deg}
+#projectRail [data-slot="1"]{--x:74%;--angle:-32deg}
+#projectRail [data-slot="-2"]{--x:-130%;opacity:0}
+#projectRail [data-slot="2"]{--x:130%;opacity:0}
+#projectRail button:not([data-slot="0"]){--size:.79;filter:brightness(.68)}
+#projectRail button[aria-pressed=true]{filter:none;border-color:white;z-index:3}
+#projectRail img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1s}
+#projectRail button:hover img{transform:scale(1.045)}
+#projectRail span{position:absolute;bottom:0;left:0;width:100%;padding:14% 3% 4%;background:linear-gradient(transparent,#050910ef);font:clamp(16px,1.6vw,26px) Georgia}
+#workSample{grid-template-columns:1fr auto;gap:4%;margin:2vh auto 0;width:92%;min-height:21vh}
+#workSample p{max-width:68ch;margin:0}
+#workSample .actions{flex-direction:column}
+#offer{position:relative;padding:clamp(16px,3vw,46px);border-radius:18px;background:linear-gradient(128deg,#324356,#151f2d 62%,#111823);border:1px solid #96abc16b;box-shadow:2px 4px #45576b,6px 10px #121c29,9px 11px #526378,10px 24px 40px #0508118c;transform:perspective(1200px) rotateY(var(--yaw,-5deg)) rotateX(var(--pitch,2deg));transition:transform .34s;transform-style:preserve-3d}
+#offer h3,#offer .actions{transform:translateZ(18px)}
+.offers{padding:1vh 3% 4vh 0}
+#serviceList button{transition:transform .35s,background .35s}
+#serviceList button[aria-pressed=true]{background:linear-gradient(90deg,#adc9ed18,transparent);transform:perspective(800px) rotateY(6deg) translateX(3%)}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+ #projectRail{height:min(29vh,58vw)}
+ #projectRail button{width:74%}
+ #workSample{grid-template-columns:1fr;gap:1vh;width:98%;min-height:0}
+ #workSample .actions{flex-direction:row;font-size:.86rem}
+ #workSample p{margin-bottom:6px}
+ #offer{transform:none;padding:14px}
+ #offer ul{margin:10px 0 14px}
+ #offer h3,#offer .actions{transform:none}
+ #offer .actions{font-size:.85rem}
+ .offers{gap:14px}
+}
+.paused #projectRail *,.paused #offer,.paused #serviceList button{transition:none}
+.paused #projectRail button{--yaw:0deg!important;--pitch:0deg!important}
+.paused #offer,.paused #projectRail button:hover img{transform:none}

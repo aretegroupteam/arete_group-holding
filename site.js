@@ -130,5 +130,4 @@ import('./art.js').then(m=>m.init(world)).catch(error=>{
  console.warn(error)
  document.body.classList.add('lite')
  import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})
- $('#motion').hidden=true
 })
