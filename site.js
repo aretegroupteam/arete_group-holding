@@ -32,12 +32,30 @@ const names=['Início','O grupo','Ecossistema','Verticais','Serviços','Projetos
 const world={data,progress:0,focus:-1,paused:reduced,hover:-1,open:select}
 const dialog=$('#detail')
 let page=-1, active=0
-function go(i){stops[i].scrollIntoView()}
+function go(i){
+  const section=stops[i]
+  const hash='#'+section.id
+  if(location.hash!==hash)history.pushState(null,'',hash)
+  // Cross directly between the two orbit views without sweeping through the galleries.
+  const wrap=Math.abs(i-page)===stops.length-1
+  section.scrollIntoView({behavior:wrap||reduced?'instant':'smooth',block:'start'})
+  update()
+}
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]')
+  if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  const i=stops.findIndex(section=>'#'+section.id===link.hash)
+  if(i<0)return
+  e.preventDefault()
+  go(i)
+})
 stops.forEach((section,i)=>{
   $('nav').innerHTML+='<a href="#'+section.id+'">'+names[i]+'</a>'
 })
 function update(){
-  world.progress=Math.min(stops.length-1,Math.max(0,scrollY/stops[0].offsetHeight))
+  const extent=stops.at(-1).getBoundingClientRect().top-stops[0].getBoundingClientRect().top
+  world.progress=Math.min(stops.length-1,Math.max(0,scrollY*(stops.length-1)/Math.max(1,extent)))
+  path.time(world.progress)
   $('#pins').inert=world.progress>.2
   const i=Math.round(world.progress)
   if(page!==i){
@@ -55,20 +73,24 @@ function update(){
   world.draw?.()
 }
 // Each stop shares one timeline, including direct hash navigation.
-gsap.registerPlugin(ScrollTrigger)
 const view=world.view={orbit:0,elevation:.54,range:1,offset:0,exhibit:0,lux:22}
-const path=gsap.timeline({defaults:{duration:1,ease:'power1.inOut'},scrollTrigger:{
-  trigger:'main',start:'top top',end:'bottom bottom',scrub:true,onUpdate:update,onRefresh:update
-}})
+const path=gsap.timeline({paused:true,defaults:{duration:1,ease:'power1.inOut'}})
 path.to(view,{orbit:.54,elevation:.29,range:.59,offset:.23,lux:31})
     .to(view,{orbit:-.42,elevation:.84,range:1.06,offset:-.24,lux:19})
     .to(view,{orbit:0,elevation:.22,range:1,offset:0,exhibit:1,lux:16})
     .to(view,{orbit:.24,elevation:.4,range:1.14,offset:0,exhibit:0,lux:15})
     .to(view,{orbit:.32,elevation:.46,range:1.08,offset:0,lux:17})
     .to(view,{orbit:.48,elevation:.42,range:.84,offset:.23,exhibit:0,lux:27})
-    .to(view,{orbit:0,elevation:.25,range:.61,offset:0,lux:39})
+    .to(view,{orbit:0,elevation:.39,range:.83,offset:0,lux:39})
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
+addEventListener('pageshow',update)
+addEventListener('scrollend',()=>{
+  update()
+  if(!opening.isConnected&&Math.abs(page-world.progress)<.015&&location.hash!=='#'+stops[page].id){
+   history.replaceState(null,'','#'+stops[page].id)
+  }
+})
 update()
 studio()
 // Restore the requested chapter after the initial scroll measurements.
@@ -141,7 +163,7 @@ function motion(){
 }
 $('#motion').onclick=()=>{world.paused=!world.paused;motion()}
 motion()
-import('./art.js').then(m=>m.init(world)).catch(error=>{
+import('./art.js?v=fim3').then(m=>m.init(world)).catch(error=>{
  console.warn(error)
  document.body.classList.add('lite')
  import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})

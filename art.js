@@ -318,18 +318,19 @@ export function init(state){
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
   // Orbit the fixed pedestals. Return along the shortest arc for the editorial views.
-  const home=state.progress<.04 && state.focus<0
-  if(home){
+  const end=T.MathUtils.smoothstep(state.progress,6,7)
+  const orbiting=(state.progress<.04||state.progress>6.96)&&state.focus<0
+  if(orbiting){
    if(!state.paused&&!drag&&!document.getElementById('opening')&&!document.querySelector('dialog[open]')){
     revolution=(revolution+Math.min(.2,elapsed)*tau/44)%tau
    }
   }else{
    revolution=lerp(Math.atan2(Math.sin(revolution),Math.cos(revolution)),0,moving)
   }
-  const drift=.105*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)*Math.min(1,state.progress)
+  const drift=.105*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)*Math.min(1,state.progress)*(1-end)
   const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift+revolution
   const diagonal=Math.sin(2*orbit)**2*front*Math.max(0,1-state.progress)
-  const clearance=1+(phone ? .32 : .24)*diagonal
+  const clearance=1+(phone ? .32 : .24)*diagonal+end*(phone ? .42 : .085)
   hub.rotation.y=revolution
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
@@ -348,9 +349,9 @@ export function init(state){
     const gz=phone?(i<2?-2:2):0
     b.position.set(lerp(x,gx,stage),phone?stage*(i<2?3.16:-2.8):0,lerp(z,gz,stage))
     if(i!==focus)b.position.y-=zoom*11
-    const retreat=Math.max(0,1-Math.abs(state.progress-1),state.progress-6)*(1-zoom)
-    b.scale.setScalar(1-retreat*.58)
-    b.position.y-=retreat*1.5
+    const retreat=Math.max(0,1-Math.abs(state.progress-1))*(1-zoom)
+    b.scale.setScalar(1-retreat*.58-end*.32)
+    b.position.y-=retreat*1.5+end*.09
     if(details[i]){
      details[i].visible=i===focus&&zoom>.3
      details[i].scale.y=Math.max(.01,(zoom-.3)/.7)
@@ -383,7 +384,7 @@ export function init(state){
   camera.position.setFromSphericalCoords(distance*clearance,pi/2-pitch-.13*diagonal,orbit).add(target)
   camera.lookAt(target)
   const side=lerp(vertical,phone?0:-.19,zoom)
-  const up=lerp(lerp(phone?.132:.077,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
+  const up=end*(phone ? .09 : .038)+lerp(lerp(phone?.132:.077,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
   camera.setViewOffset(width,height,-side*width,height*lerp(up,-.045,stage*(1-zoom)),width,height)
   camera.updateMatrixWorld()
   buildings.forEach((b,i)=>{
