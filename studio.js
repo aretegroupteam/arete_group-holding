@@ -47,15 +47,15 @@ function studio(){
   const [title,headline,copy,items,related]=services[i]
 
   $('#offer').innerHTML=`<div><small>Arete Tech · ${title}</small><h3>${headline}</h3><p>${copy}</p><ul>${items.split('|').map(x=>'<li>'+x+'</li>').join('')}</ul></div>
-  <div class="actions"><a class="cta" target="_blank" rel="noopener" href="${whatsapp('Gostaria de um orçamento para '+title.toLowerCase()+'.')}">Pedir orçamento</a><a href="#portfolio" id="related">Ver exemplo</a></div>`
+  <div class="actions"><a class="cta" target="_blank" rel="noopener noreferrer" href="${whatsapp('Gostaria de um orçamento para '+title.toLowerCase()+'.')}">Pedir orçamento</a><a href="#portfolio" id="related">Ver exemplo</a></div>`
   $('#related').onclick=()=>showProject(related)
  }
  function showWork(i){
   const [title,category,brief,result,url]=projects[i]
 
   $('#workSample').innerHTML=`<div><small>${category}</small><h3>${title}</h3><p>${brief} ${result}</p></div><div class="actions">
-  <a class="cta" target="_blank" rel="noopener" href="${url}">Ver projeto ↗</a>
-  <a target="_blank" rel="noopener" href="${whatsapp('Vi o projeto '+title+' no portfólio e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
+  <a class="cta" target="_blank" rel="noopener noreferrer" href="${url}">Ver projeto ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="${whatsapp('Vi o projeto '+title+' no portfólio e gostaria de conversar sobre algo parecido.')}">Quero algo parecido</a></div>`
  }
  function carousel(rail,entries,panel,count,previous,next,render,cover,initial){
  const stage=rail.closest('section'),total=entries.length

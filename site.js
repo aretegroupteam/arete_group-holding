@@ -78,7 +78,7 @@ function select(i){
   dialog.style.setProperty('--tone',tone)
   $('#content').innerHTML=`<small>${area}</small><h2>Arete ${name}</h2><p>${copy}</p>
   ${active===1?'<button class="cta" id="seeServices">Conhecer serviços</button>':''}
-  <a class="${active===1?'systemLink':'cta'}" href="${url(active)}" target="_blank" rel="noopener">${active===1?'Acesso da equipe':'Acessar '+name}</a>
+  <a class="${active===1?'systemLink':'cta'}" href="${url(active)}" target="_blank" rel="noopener noreferrer">${active===1?'Acesso da equipe':'Acessar '+name}</a>
   <div class="preview"><div class="mock m${active}">${previews[active]}</div></div>
   <small class="note">Prévia ilustrativa · ${title}</small>
   <ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul>
@@ -115,7 +115,7 @@ data.forEach(([name,area,,,tone,path],i)=>{
   const g=document.createElement('button')
   g.textContent=goals[i][0];g.onclick=()=>recommend(i)
   $('#goals').append(g)
-  $('#links').innerHTML+='<a target="_blank" rel="noopener" href="'+url(i)+'">Arete '+name+'<span>'+area+'</span></a>'
+  $('#links').innerHTML+='<a target="_blank" rel="noopener noreferrer" href="'+url(i)+'">Arete '+name+'<span>'+area+'</span></a>'
 })
 recommend(0)
 function motion(){
