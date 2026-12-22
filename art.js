@@ -74,11 +74,39 @@ export function init(state){
  const key=add(scene,new T.PointLight(0xd5e1f4,22,13),0,6,3)
  const steel=metal(0x475463,.31),glass=metal(0x1b2c3a,.15,.72),ivory=metal(0xb1b6bb,.41,.42)
  const warm=lit(0xffdba0),pale=lit(0x978367)
- const mirrorShader={...Reflector.ReflectorShader,fragmentShader:Reflector.ReflectorShader.fragmentShader.replace(
-  'blendOverlay( base.rgb, color )','vec3(.011,.015,.021) + min(base.rgb,vec3(1.)) * .014'
- )}
- const ground=new Reflector(new T.PlaneGeometry(140,140),{shader:mirrorShader,textureWidth:640,textureHeight:384,color:0x353e45,clipBias:.003,multisample:0})
+ // A satin floor keeps fine edges near the pedestals and diffuses grazing reflections.
+ const mirror=Reflector.ReflectorShader
+ const mirrorShader={...mirror,
+  uniforms:{...mirror.uniforms,studioLight:{value:new T.Vector2()},pixel:{value:new T.Vector2()}},
+  vertexShader:mirror.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 floorPos;')
+    .replace('vUv = textureMatrix','floorPos = (modelMatrix * vec4(position,1.)).xyz; vUv = textureMatrix'),
+  fragmentShader:mirror.fragmentShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 floorPos; uniform vec2 studioLight, pixel;')
+    .replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
+     vec2 uv = vUv.xy / vUv.w;
+     vec2 p = floorPos.xz;
+     float grazing = 1. - abs(normalize(cameraPosition - floorPos).y);
+     vec2 blur = pixel * vec2(.68,1.45) * (.65 + grazing);
+     vec3 reflected = texture2D(tDiffuse,uv).rgb * .44;
+     reflected += .14 * (texture2D(tDiffuse,uv+blur).rgb + texture2D(tDiffuse,uv-blur).rgb
+       + texture2D(tDiffuse,uv+vec2(blur.x,-blur.y)).rgb + texture2D(tDiffuse,uv+vec2(-blur.x,blur.y)).rgb);
+     vec2 delta=(p-studioLight)*vec2(.14,.21);
+     float pool=exp(-dot(delta,delta));
+     float fade=exp(-.0045*dot(p,p));
+     vec3 surface=mix(vec3(.008,.011,.017),vec3(.016,.022,.031),fade);
+     surface+=pool*vec3(.037,.048,.063);
+     surface+=min(reflected,vec3(1.4))*(.095+.145*grazing*grazing)*fade;
+    `).replace('blendOverlay( base.rgb, color )','surface')
+ }
+ const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
  ground.rotation.x=-pi/2;add(scene,ground,0,-1.1,0)
+ const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.32,depthWrite:false}),0,-1.09,0)
+ floorShadow.rotation.x=-pi/2;floorShadow.receiveShadow=true
+ const cursor=new T.Vector2(),follow=new T.Vector2()
+ addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse')cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+ },{passive:true})
+ document.documentElement.addEventListener('pointerleave',()=>cursor.set(0,0))
+ addEventListener('blur',()=>cursor.set(0,0))
  const campus=group(scene),hub=group(campus)
  const accents=[0xd1b9a6,0x759dcf,0xefaa6e,0xad6473]
  const positions=[[-5.52,-5.65],[-4.96,5.06],[4.96,5.06],[5.52,-5.65]]
@@ -244,6 +272,10 @@ export function init(state){
   width=innerWidth;height=innerHeight;aspect=width/height;phone=aspect<1
   renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.4:1.65,2100/width))
   renderer.setSize(width,height,false)
+  const ratio=Math.min(1,Math.sqrt((phone?310000:960000)/(width*height)))
+  const rw=Math.ceil(width*ratio),rh=Math.ceil(height*ratio)
+  ground.getRenderTarget().setSize(rw,rh)
+  ground.material.uniforms.pixel.value.set(1/rw,1/rh)
   draw()
  }
  function draw(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
@@ -253,10 +285,13 @@ export function init(state){
   if(!state.paused&&dt<.026){draw();return}
   last=now
   const ease=state.paused?1:1-Math.exp(-dt*6)
-  if(!state.paused)time+=dt
+  if(!state.paused){
+   time+=dt
+   follow.lerp(cursor,1-Math.exp(-dt*3.4))
+  }
   if(!drag)angle*=1-ease*.48
-  yaw+=(angle+(state.paused?0:mouse.x*.054)-yaw)*ease
-  tilt+=((state.paused?0:mouse.y*.028)-tilt)*ease
+  yaw+=(angle+follow.x*.083-yaw)*ease
+  tilt+=(follow.y*.042-tilt)*ease
   mark.position.y=.19+Math.sin(time*.68)*.017
   flecks.rotation.y=time*.009+yaw*.12
   const view=state.view
@@ -281,7 +316,8 @@ export function init(state){
   const eye=focus<0?0:focus
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
-  const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw
+  const drift=(phone ? .052 : .105)*Math.sin(time*.23)*(1-zoom)
+  const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
   campus.position.y=-stage*4-zoom*3
@@ -323,7 +359,13 @@ export function init(state){
   }
   target.set(0,lerp(.42,1.55,stage),0)
   target.lerp(v.copy(detailTarget).setY(detailTarget.y+1.15),zoom)
-  key.position.copy(target).add(v.set(1,4,3))
+  const lx=follow.x*5+Math.sin(time*.32)*1.7
+  const lz=follow.y*3+Math.cos(time*.28)*.8
+  key.position.copy(target).add(v.set(1+lx,4.3,2.8-lz))
+  sun.position.set(-7+lx*.52,12,4-lz*.72)
+  ground.material.uniforms.studioLight.value.set(lx*1.35,-2-lz*1.5)
+  floorShadow.position.y=ground.position.y+.008
+  floorShadow.visible=renderer.shadowMap.enabled
   camera.position.setFromSphericalCoords(distance,pi/2-pitch,orbit).add(target)
   camera.lookAt(target)
   const side=lerp(vertical,phone?0:-.19,zoom)
