@@ -1,8 +1,9 @@
+import {emblem,polish} from './emblems.js'
 import * as T from './three.js'
 import {Reflector} from './Reflector.js'
 
 const pi=Math.PI, tau=2*pi, V=T.Vector3
-const gold=0xf4c57c
+const gold=0xc7d1e0
 function add(parent,obj,x=0,y=0,z=0){
  parent.add(obj);obj.position.set(x,y,z);return obj
 }
@@ -41,26 +42,18 @@ function glow(p,color,x,y,z,w,h,opacity){
  const s=add(p,new T.Sprite(new T.SpriteMaterial({map:haze,color,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending})),x,y,z)
  s.scale.set(w,h,1);return s
 }
-function monogram(p,metal){
- const mark=group(p)
- for(const profile of [[[1,43],[23,2],[27,2],[10,43]],[[14,43],[26,17],[29,24],[24,35],[34,35],[38,43]],[[41,43],[28,12],[30,7],[50,43]]]){
-  const shape=new T.Shape(profile.map(([x,y])=>new T.Vector2((x-25)/14,(22-y)/14)))
-  mesh(mark,new T.ExtrudeGeometry(shape,{depth:.32,bevelThickness:.048,bevelSize:.036,bevelSegments:3}),metal,0,0,-.16)
- }
- return mark
-}
 export function init(state){
  const canvas=document.querySelector('canvas')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=innerWidth>900
  renderer.shadowMap.type=T.PCFSoftShadowMap
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.12,160)
- scene.background=new T.Color(0x0b1016)
- scene.fog=new T.FogExp2(0x131d25,.009)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.24,440)
+ scene.background=new T.Color(0x161c24)
+ scene.fog=new T.FogExp2(0x161c24,.001)
  // Procedural studio lighting reflected in polished surfaces.
  const env=texture(1024,512,c=>{
    c.fillStyle='#181614';c.fillRect(0,0,1024,512)
-   for(const [x,y,w,h,col] of [[0,20,1024,84,'#ffe1af'],[40,50,108,290,'#fffbe6'],[240,170,32,210,'#ffdb95'],[370,130,205,155,'#fffffc'],[600,0,36,300,'#f5c377'],[755,100,164,234,'#fff1d0'],[0,350,1024,18,'#af8453']]){
+   for(const [x,y,w,h,col] of [[0,20,1024,84,'#e5ecf7'],[40,50,108,290,'#f9fbff'],[240,170,32,210,'#b2c2d9'],[370,130,205,155,'#fffffc'],[600,0,36,300,'#dce7f7'],[755,100,164,234,'#f4f6f9'],[0,350,1024,18,'#8496ab']]){
     c.fillStyle=col;c.fillRect(x,y,w,h)
    }
  })
@@ -68,27 +61,27 @@ export function init(state){
  const pm=new T.PMREMGenerator(renderer),map=pm.fromEquirectangular(env)
  scene.environment=map.texture;pm.dispose();env.dispose()
  const metal=(color,roughness=.26,metalness=.86)=>new T.MeshStandardMaterial({color,roughness,metalness,envMapIntensity:1.65})
- const bronze=metal(0x89623a),stone=metal(0x201e20,.38),black=metal(0x0f1013,.28),brass=metal(0xfcc069,.18)
+ const bronze=metal(0x626976),stone=metal(0x201e20,.38),black=metal(0x0f1013,.28),brass=metal(0xfcc069,.18)
  const light=lit(0xffe1a4),dim=lit(0x966736)
  add(scene,new T.HemisphereLight(0xe6f0ff,0x6a6866,1.25))
- const sun=add(scene,new T.DirectionalLight(0xffebcd,2.15),-7,12,4)
+ const sun=add(scene,new T.DirectionalLight(0xf7f6f4,1.8),-7,12,4)
  sun.castShadow=true
  sun.shadow.mapSize.set(1024,1024)
  Object.assign(sun.shadow.camera,{left:-10,right:10,top:9,bottom:-9,near:.3,far:34})
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.026
  scene.add(sun.target)
- const key=add(scene,new T.PointLight(0xffce86,22,13),0,6,3)
- const steel=metal(0x475463,.31),glass=metal(0x1b2c3a,.15,.72),ivory=metal(0xc4b497,.41,.42)
+ const key=add(scene,new T.PointLight(0xd5e1f4,22,13),0,6,3)
+ const steel=metal(0x475463,.31),glass=metal(0x1b2c3a,.15,.72),ivory=metal(0xb1b6bb,.41,.42)
  const warm=lit(0xffdba0),pale=lit(0x978367)
  const mirrorShader={...Reflector.ReflectorShader,fragmentShader:Reflector.ReflectorShader.fragmentShader.replace(
-  'blendOverlay( base.rgb, color )','vec3(.004,.007,.011) + min(base.rgb,vec3(1.)) * .078'
+  'blendOverlay( base.rgb, color )','vec3(.011,.015,.021) + min(base.rgb,vec3(1.)) * .014'
  )}
  const ground=new Reflector(new T.PlaneGeometry(140,140),{shader:mirrorShader,textureWidth:640,textureHeight:384,color:0x353e45,clipBias:.003,multisample:0})
  ground.rotation.x=-pi/2;add(scene,ground,0,-1.1,0)
  const campus=group(scene),hub=group(campus)
- const accents=[0xce8975,0x829eb9,0x70a6a1,0xc79baf]
- const positions=[[-6.3,-4.5],[-4.35,3.45],[4.35,3.45],[6.3,-4.5]]
+ const accents=[0xd1b9a6,0x759dcf,0xefaa6e,0xad6473]
+ const positions=[[-5.52,-5.65],[-4.96,5.06],[4.96,5.06],[5.52,-5.65]]
  const buildings=[],targets=[],lamps=[],labels=[...document.querySelectorAll('#pins button')]
  const heights=[2.8,2.5,2.6,3.25]
  function rim(p,r,y,m,t=.016){
@@ -106,20 +99,31 @@ export function init(state){
    o.position.y=y+k*dy;o.scale.set(w,h,d)
   })
  }
- for(const [r,y,h,m] of [[3,-.47,.44,black],[2.88,-.2,.15,bronze],[2.83,-.04,.18,steel],[2.36,.14,.2,stone],[2,.35,.24,bronze],[1.91,.48,.12,black]])drum(hub,m,r,h,y)
- for(const r of [2.92,2.59,2.5,2.06])rim(hub,r,r>2.86?-.17:.06,r>2.55?warm:bronze)
- fins(hub,bronze,140,2.95,.35,-.46)
- const mark=monogram(hub,brass);mark.position.y=2.47;mark.rotation.x=-.17
- glow(hub,0xeaba76,0,2.45,-.75,7,6,.25)
+ const alloy=metal(0x9da5af,.32,.74),edge=metal(0xdce1e7,.19,.73)
+ function pedestal(node,r,color){
+  drum(node,steel,r,.36,-.31)
+  rim(node,r-.01,-.135,alloy,.023)
+  drum(node,black,r*.91,.085,-.1)
+  drum(node,polish(metal(color,.38,.64),true),r*.858,.23,.048)
+  rim(node,r*.858,.15,edge,.018)
+  const shadow=mesh(node,new T.PlaneGeometry(r*3.3,r*3.3),new T.MeshBasicMaterial({map:haze,color:0x000000,transparent:true,opacity:.95,depthWrite:false}),0,-.55,0)
+  shadow.rotation.x=-pi/2
+ }
+ pedestal(hub,3.09,0xbfc5ce)
+ const mark=emblem(hub,-1,0xe1e5eb)
  const ins=texture(1024,192,c=>{
-  c.font='500 105px Georgia';c.textAlign='center';c.fillStyle='#ffe3ae';c.fillText('A R E T E',512,135)
+  c.font='bold 128px Georgia';c.textAlign='center';c.fillStyle='#20242b';c.fillText('A R E T E',512,135)
  })
- const lettering=mesh(hub,new T.PlaneGeometry(3.75,.7),new T.MeshBasicMaterial({map:ins,transparent:true}),0,.61,1.76)
- lettering.rotation.x=-.29
- for(const r of [8.85,9,10.6,13.2,16])rim(campus,r,-.8,r<9?pale:steel,.009)
- repeat(campus,box,bronze,180,(o,k)=>{
-  const a=tau*k/180;o.rotation.y=a;o.position.set(9.15*Math.sin(a),-.8,9.15*Math.cos(a));o.scale.set(.014,.02,k%5?.12:.27)
- })
+ const lettering=mesh(hub,new T.PlaneGeometry(3.56,.66),new T.MeshBasicMaterial({map:ins,transparent:true}),0,.17,1.74)
+ lettering.rotation.x=-pi/2
+ const lineMat=lit(0x4b5561)
+ for(const r of [6.45,7.98])rim(campus,r,-.76,lineMat,.013)
+ for(let i=0;i<2;i++)block(campus,lineMat,0,-.76,0,i?18:.018,.015,i?.018:18)
+ for(let i=0;i<8;i++){
+  const p=group(campus,7.98*Math.sin(i*pi/4),-.74,7.98*Math.cos(i*pi/4))
+  drum(p,lineMat,.104,.028,0)
+ }
+ const badges=[],architectures=[]
  function building(i,p){
   const accent=metal(accents[i],.33,.62)
   if(i===0){
@@ -164,13 +168,15 @@ export function init(state){
  for(let i=0;i<4;i++){
   const [x,z]=positions[i],len=Math.hypot(x,z)
   const road=group(campus);road.rotation.y=Math.atan2(x,z)
-  block(road,steel,0,-.25,len*.5,.85,.26,len)
-  for(const side of [-1,1])block(road,warm,side*.37,-.107,len*.5,.027,.014,len)
+  block(road,alloy,0,-.28,len*.5,.7,.19,len)
+  for(const side of [-1,1])block(road,edge,side*.34,-.185,len*.5,.018,.01,len)
   const base=group(scene,x,0,z),tower=group(base,0,.08,0)
   buildings.push(base)
-  drum(base,black,2.05,.54,-.36);drum(base,steel,1.96,.16,-.02)
-  rim(base,2.01,-.1,lit(accents[i]),.026);rim(base,1.8,.07,bronze)
-  building(i,tower)
+  pedestal(base,2.18,accents[i])
+  badges.push(emblem(tower,i,accents[i]))
+  const architecture=group(tower)
+  building(i,architecture)
+  architectures.push(architecture)
   const hit=mesh(base,new T.CylinderGeometry(1.84,2.03,heights[i]+.68,24),new T.MeshBasicMaterial({visible:false}),0,heights[i]*.5,0)
   hit.userData.id=i;targets.push(hit)
   lamps.push(add(base,new T.PointLight(accents[i],2,6),0,3,2))
@@ -179,7 +185,7 @@ export function init(state){
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1200},(_,i)=>i%3===1?Math.random()*7:Math.random()*28-14),3))
  const flecks=add(scene,new T.Points(dust,new T.PointsMaterial({color:gold,size:.055,map:haze,opacity:.62,transparent:true,depthWrite:false})))
- const sky=glow(scene,0x759cba,0,3,-16,58,18,.29)
+ const sky=glow(scene,0x8fadcb,0,1,-12,45,19,.15)
  const mouse=new T.Vector2(),ray=new T.Raycaster()
  const v=new V(),target=new V()
  const {lerp,clamp}=T.MathUtils
@@ -250,7 +256,7 @@ export function init(state){
   if(!drag)angle*=1-ease*.48
   yaw+=(angle+(state.paused?0:mouse.x*.054)-yaw)*ease
   tilt+=((state.paused?0:mouse.y*.028)-tilt)*ease
-  mark.position.y=2.5+Math.sin(time*.68)*.042
+  mark.position.y=.19+Math.sin(time*.68)*.017
   flecks.rotation.y=time*.009+yaw*.12
   const view=state.view
   const moving=state.paused?1:1-Math.exp(-dt*8)
@@ -264,14 +270,16 @@ export function init(state){
   zoom=lerp(zoom,state.focus<0?0:1,moving)
   const vertical=phone?0:offset
   mark.rotation.y=azimuth*.72
-  const scale=phone?Math.max(22,29/aspect):Math.max(27,32/aspect)
+  const front=(1-stage)*(1-zoom)
+  const scale=phone?Math.max(32,28/aspect):Math.max(33,32/aspect)
+  camera.zoom=1+front*1.55
   const overview=scale*span
   ground.position.y=-1.1-(phone?stage*5:0)
   const gallery=phone?Math.max(25,17.5/aspect):Math.max(23,31/aspect)
   const dist=lerp(overview,gallery,stage)
   const eye=focus<0?0:focus
-  const pitch=lerp(elevation+tilt,[.28,.34,.21,.37][eye],zoom)
-  const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)
+  const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
+  const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
   const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
@@ -280,6 +288,11 @@ export function init(state){
   key.color.set(gold).lerp(tint.set(accents[eye]),zoom)
   buildings.forEach((b,i)=>{
     const [x,z]=positions[i]
+    const reveal=clamp((zoom-.12)*1.8,0,1)
+    badges[i].visible=reveal<.995
+    badges[i].scale.setScalar(1-reveal)
+    architectures[i].visible=reveal>.005
+    architectures[i].scale.setScalar(reveal)
     const gx=phone?(i%2-.5)*5.8:(i-1.5)*4.85
     const gz=phone?(i<2?-2:2):0
     b.position.set(lerp(x,gx,stage),phone?stage*(i<2?3.16:-2.8):0,lerp(z,gz,stage))
@@ -300,20 +313,20 @@ export function init(state){
      screen.scale.setScalar(phone?1.05:1)
     }
     b.visible=zoom<.98||i===focus
-    b.children[0].position.y=lerp(b.children[0].position.y,state.hover===i?.21:.08,ease)
+    b.children[0].position.y=lerp(b.children[0].position.y,state.hover===i?.32:.12,ease)
   })
   if(focus>=0){
     const b=buildings[focus]
     if(zoom<.17||state.paused)detailTarget.copy(b.position)
     else detailTarget.lerp(b.position,moving)
   }
-  target.set(0,lerp(.9,1.55,stage),0)
+  target.set(0,lerp(.42,1.55,stage),0)
   target.lerp(v.copy(detailTarget).setY(detailTarget.y+1.15),zoom)
   key.position.copy(target).add(v.set(1,4,3))
   camera.position.setFromSphericalCoords(distance,pi/2-pitch,orbit).add(target)
   camera.lookAt(target)
   const side=lerp(vertical,phone?0:-.19,zoom)
-  const up=lerp(lerp(phone?.132:.086,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
+  const up=lerp(lerp(phone?.132:.077,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
   camera.setViewOffset(width,height,-side*width,height*lerp(up,-.045,stage*(1-zoom)),width,height)
   camera.updateMatrixWorld()
   buildings.forEach((b,i)=>{
@@ -322,7 +335,7 @@ export function init(state){
     lamps[i].intensity+=((on?36:3)-lamps[i].intensity)*ease
     if(state.progress>.33)return
     const el=labels[i]
-    v.copy(b.position);v.y+=positions[i][1]<0?heights[i]+1.33:(phone?-2.25:-1.64);v.project(camera)
+    v.copy(b.position);v.z+=2.4;v.y-=phone?1.04:.67;v.project(camera)
     el.style.transform='translate('+((1+v.x)*width/2)+'px,'+((1-v.y)*height/2)+'px) translate(-50%,-50%)'
     el.classList.toggle('lit',on)
   })

@@ -1,7 +1,7 @@
 const data=[
 ['Academy','Educação financeira','A trilha Access começa pelo orçamento pessoal e avança até investimentos e custódia de ativos digitais. A formação está em desenvolvimento.','arete-academy-pied','#902d45','M2 13 20 4l18 9-18 9z M8 17v10q12 9 24 0V17M37 14v15','Access',['Aulas gravadas','Exercícios e questionários','Relatório de maturidade financeira']],
-['Gestão','Vendas e operação','O sistema interno da Arete Group é a porta de entrada para a equipe comercial. Acesse com seu e-mail e senha ou solicite um cadastro na página de entrada.','aretesistem','#2759b7','M5 34V22h6v12z M17 34V15h6v19z M29 34V6h6v28z','Sistema interno',['Acesso da equipe','Login com e-mail e senha','Cadastro de usuário']],
-['Obras','Construção','Acompanhe várias obras no mesmo painel. Compare o andamento das tarefas com o cronograma, organize compras e confira os gastos de cada projeto.','arete-obras-manager','#146d79','M3 35h34M6 35V12l16-7v30M22 14l12 5v16M11 16l6-2m-6 8 6-2m-6 8 6-2M27 22h3m-3 6h3','Obras Manager',['Orçamento e financeiro','Cronograma e tarefas','Compras e suprimentos']],
+['Tech','Gestão comercial','O sistema interno da Arete Group é a porta de entrada para a equipe comercial. Acesse com seu e-mail e senha ou solicite um cadastro na página de entrada.','aretesistem','#35577d','M5 34V22h6v12z M17 34V15h6v19z M29 34V6h6v28z','Sistema interno',['Acesso da equipe','Login com e-mail e senha','Cadastro de usuário']],
+['Obras','Construção','Acompanhe várias obras no mesmo painel. Compare o andamento das tarefas com o cronograma, organize compras e confira os gastos de cada projeto.','arete-obras-manager','#925128','M3 35h34M6 35V12l16-7v30M22 14l12 5v16M11 16l6-2m-6 8 6-2m-6 8 6-2M27 22h3m-3 6h3','Obras Manager',['Orçamento e financeiro','Cronograma e tarefas','Compras e suprimentos']],
 ['Wealth','Investimentos','A Arete Wealth reúne educação financeira, organização patrimonial e tecnologia para quem quer planejar seus investimentos com uma visão de longo prazo.','arete-wealth-dist','#702f53','M3 29 15 17l7 6L37 7M26 7h11v11M4 35h32','Patrimônio',['Educação financeira','Inteligência patrimonial','Visão de longo prazo']]]
 const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>',url=i=>'https://'+data[i][3]+'.vercel.app/'
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -68,10 +68,11 @@ function select(i){
   world.draw?.()
   dialog.style.setProperty('--tone',tone)
   $('#content').innerHTML=`<small>${area}</small><h2>Arete ${name}</h2><p>${copy}</p>
+  <a class="cta" href="${url(active)}" target="_blank" rel="noopener">Acessar ${name}</a>
   <div class="preview"><div class="mock m${active}">${previews[active]}</div></div>
   <small class="note">Prévia ilustrativa · ${title}</small>
   <ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul>
-  <a class="cta" href="${url(active)}" target="_blank" rel="noopener">Acessar ${name}</a>`
+`
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   if(!world.paused)gsap.fromTo('#content',{opacity:0,y:8},{opacity:1,y:0,delay:.18,duration:.4,overwrite:true})

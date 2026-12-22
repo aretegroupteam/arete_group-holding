@@ -18,8 +18,8 @@ Use hospedagem estática com a raiz do repositório como diretório de publicaç
 
 ## Arete — The Digital Universe
 
-A maquete é a porta de entrada para as quatro verticais. Clique nos edifícios ou nos nomes, use a galeria ou abra o menu Plataformas. O botão de pausa interrompe o movimento automático. O site respeita a preferência de movimento reduzido do sistema.
+A maquete é a porta de entrada para as quatro verticais. Clique nos emblemas ou nos nomes, use a galeria ou abra o menu Plataformas. O botão de pausa interrompe o movimento automático. O site respeita a preferência de movimento reduzido do sistema.
 
-O Three.js renderiza os edifícios e os reflexos. A linha do tempo de GSAP e ScrollTrigger em `site.js` controla a câmera de `art.js`. Os cenários de `exhibits.js` são carregados na primeira visita individual. Sem WebGL, os links e textos permanecem disponíveis. As prévias são ilustrativas.
+O Three.js renderiza os emblemas metálicos, os edifícios das visitas individuais e seus reflexos. A vertical Tech mantém o destino do sistema de gestão comercial. A linha do tempo de GSAP e ScrollTrigger em `site.js` controla a câmera de `art.js`. Os cenários de `exhibits.js` são carregados na primeira visita individual. Sem WebGL, os links e textos permanecem disponíveis. As prévias são ilustrativas.
 
 GSAP e ScrollTrigger 3.13.0 são distribuídos localmente com seus avisos de licença nos arquivos minificados.
