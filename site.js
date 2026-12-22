@@ -6,7 +6,14 @@ const data=[
 const $=s=>document.querySelector(s),icon=d=>'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>',url=i=>'https://'+data[i][3]+'.vercel.app/'
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const opening=$('#opening')
-function dismiss(){opening.remove()}
+function dismiss(){
+ if(!opening.isConnected)return
+ opening.remove()
+ if(landing&&location.hash==="#"+landing.id){
+  window.scrollTo({top:landing.getBoundingClientRect().top+scrollY,behavior:"instant"})
+  update()
+ }
+}
 opening.onclick=dismiss
 if(reduced)setTimeout(dismiss,1400)
 else {setTimeout(dismiss,3150);addEventListener('keydown',dismiss,{once:true});addEventListener('wheel',dismiss,{once:true});addEventListener('touchmove',dismiss,{once:true})}
@@ -64,6 +71,14 @@ addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
 studio()
+// Restore the requested chapter after the initial scroll measurements.
+const landing=Array.from(stops).find(section=>'#'+section.id===location.hash)
+if(landing)addEventListener('load',()=>requestAnimationFrame(()=>{
+  if(location.hash==='#'+landing.id && opening.isConnected){
+   landing.scrollIntoView({behavior:'instant'})
+   update()
+  }
+}),{once:true})
 $('#advance').onclick=()=>go((page+1)%stops.length)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}})
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))

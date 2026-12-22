@@ -247,6 +247,7 @@ export function init(state){
    const screen=mesh(scene,new T.PlaneGeometry(4.15,3.24),new T.MeshBasicMaterial({map:poster}))
    targets.push(screen);screen.userData.id=i;return screen
  }
+ let revolution=0
  let width,height,aspect,phone,time=0,frame=0,last=0,yaw=0,tilt=0,angle=0,drag,focus=-1
  function pick(e){
   if(state.covered)return -1
@@ -281,7 +282,7 @@ export function init(state){
  function draw(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
  function render(now){
   frame=0
-  const dt=Math.min(.08,(now-last)/1000)
+  const elapsed=(now-last)/1000,dt=Math.min(.08,elapsed)
   if(!state.paused&&dt<.026){draw();return}
   last=now
   const ease=state.paused?1:1-Math.exp(-dt*6)
@@ -316,10 +317,20 @@ export function init(state){
   const eye=focus<0?0:focus
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
-  // Keep the emblems facing the visitor and leave room for the front labels.
-  const drift=(phone ? .115 : .245)*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)
-  const clearance=1+1.35*drift*drift*front
-  const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift
+  // Orbit the fixed pedestals. Return along the shortest arc for the editorial views.
+  const home=state.progress<.04 && state.focus<0
+  if(home){
+   if(!state.paused&&!drag&&!document.getElementById('opening')&&!document.querySelector('dialog[open]')){
+    revolution=(revolution+Math.min(.2,elapsed)*tau/44)%tau
+   }
+  }else{
+   revolution=lerp(Math.atan2(Math.sin(revolution),Math.cos(revolution)),0,moving)
+  }
+  const drift=.105*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)*Math.min(1,state.progress)
+  const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift+revolution
+  const diagonal=Math.sin(2*orbit)**2*front*Math.max(0,1-state.progress)
+  const clearance=1+(phone ? .32 : .24)*diagonal
+  hub.rotation.y=revolution
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
   campus.position.y=-stage*4-zoom*3
@@ -328,6 +339,7 @@ export function init(state){
   buildings.forEach((b,i)=>{
     const [x,z]=positions[i]
     const reveal=clamp((zoom-.12)*1.8,0,1)
+    badges[i].rotation.y=revolution
     badges[i].visible=reveal<.995
     badges[i].scale.setScalar(1-reveal)
     architectures[i].visible=reveal>.005
@@ -368,7 +380,7 @@ export function init(state){
   ground.material.uniforms.studioLight.value.set(lx*1.35,-2-lz*1.5)
   floorShadow.position.y=ground.position.y+.008
   floorShadow.visible=renderer.shadowMap.enabled
-  camera.position.setFromSphericalCoords(distance*clearance,pi/2-pitch,orbit).add(target)
+  camera.position.setFromSphericalCoords(distance*clearance,pi/2-pitch-.13*diagonal,orbit).add(target)
   camera.lookAt(target)
   const side=lerp(vertical,phone?0:-.19,zoom)
   const up=lerp(lerp(phone?.132:.077,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
@@ -380,7 +392,17 @@ export function init(state){
     lamps[i].intensity+=((on?36:3)-lamps[i].intensity)*ease
     if(state.progress>.33)return
     const el=labels[i]
-    v.copy(b.position);v.z+=2.4;v.y-=phone?1.04:.67;v.project(camera)
+    // Tuck the rear label onto its own base when it passes behind the monogram.
+    const across=b.position.x*Math.cos(orbit)-b.position.z*Math.sin(orbit)
+    const behind=b.position.x*Math.sin(orbit)+b.position.z*Math.cos(orbit)<0
+    const rear=behind ? 1-T.MathUtils.smoothstep(Math.abs(across),1.9,4.7) : 0
+    const shift=2.4-1.48*rear
+    v.copy(b.position)
+    v.x+=shift*Math.sin(orbit)
+    v.z+=shift*Math.cos(orbit)
+    v.y=lerp(phone?-1.04:-.67,.3,rear)
+    v.project(camera)
+    el.style.setProperty('--shade',String(.82*rear))
     el.style.transform='translate('+((1+v.x)*width/2)+'px,'+((1-v.y)*height/2)+'px) translate(-50%,-50%)'
     el.classList.toggle('lit',on)
   })

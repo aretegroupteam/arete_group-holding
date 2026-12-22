@@ -68,7 +68,7 @@ function studio(){
   stage.style.removeProperty('--beam-x')
   stage.style.removeProperty('--beam-y')
  })
- let active=initial,preview=-1,last=performance.now(),touching=false
+ let active=initial,preview=-1,position=initial,goal=null,touching=false,held=false
  function describe(i){
   if(preview===i)return
   preview=i
@@ -77,18 +77,30 @@ function studio(){
   count.textContent=(i+1)+' de '+total
   if(!world.paused)panel.animate([{opacity:.55,transform:'translateY(5px)'},{}],220)
  }
- function selectCard(index,auto=false){
-  rail.classList.toggle("autoSlide",auto)
-  active=(index+total)%total
-  last=performance.now()
-  Array.from(rail.children).forEach((b,n)=>{
-   const half=Math.floor(total/2)
-   const d=(n-active+total+half)%total-half
-   b.dataset.slot=Math.max(-2,Math.min(2,d))
-   b.inert=Math.abs(d)>1
-   b.style.visibility=Math.abs(d)>2?'hidden':'visible'
+ const wrap=n=>(n%total+total)%total
+ const shortest=n=>wrap(n+total/2)-total/2
+ function layout(){
+  active=wrap(Math.round(position))
+  Array.from(rail.children).forEach((b,i)=>{
+   const d=shortest(i-position),a=Math.abs(d)
+   const hidden=a>=1.96
+   if(b.inert!==(a>1.48))b.inert=a>1.48
+   b.style.visibility=hidden?'hidden':'visible'
+   if(hidden)return
+   const bend=Math.sin(Math.min(a,1.8)*.83)
+   const depth=1-Math.cos(a*.92)
+   b.style.setProperty('--x',(Math.sign(d)*(89*bend+8*d*d+12*Math.sin(Math.min(a,1)*Math.PI)**2))+'%')
+   b.style.setProperty('--angle',(-Math.sign(d)*42*bend)+'deg')
+   b.style.setProperty('--depth',(-235*depth)+'px')
+   b.style.opacity=Math.min(1,(1.96-a)*1.65)
+   b.style.zIndex=String(200-Math.round(a*80))
   })
-  describe(active)
+ }
+ function selectCard(index){
+  const i=wrap(index)
+  goal=position+shortest(i-position)
+  if(world.paused||stage.inert){position=i;goal=null;layout()}
+  describe(i)
  }
  entries.forEach(([title],i)=>{
   const b=document.createElement('button')
@@ -100,7 +112,7 @@ function studio(){
   reflection.querySelector('span').remove()
   b.append(reflection)
   b.addEventListener("pointermove",e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))describe(i)})
-  b.onfocus=()=>describe(i)
+  b.onfocus=()=>{if(b.matches(':focus-visible'))selectCard(i);else describe(i)}
   b.onclick=()=>selectCard(i);rail.append(b)
  })
  let startX=null
@@ -110,25 +122,47 @@ function studio(){
   const dx=e.changedTouches[0].clientX-startX
   if(Math.abs(dx)>45)selectCard(active-Math.sign(dx))
  }
- stage.addEventListener('pointerdown',()=>last=performance.now())
  rail.ontouchcancel=()=>{touching=false}
- // Only deliberate interaction holds the carousel. A parked cursor should not stop it.
- stage.addEventListener('pointermove',e=>{
-  if(e.pointerType==='mouse' && (e.movementX||e.movementY))last=performance.now()
+ rail.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&(e.movementX||e.movementY))held=true
  })
- setInterval(()=>{
-  const now=performance.now()
-  if(stage.inert||opening.isConnected||document.hidden||world.paused||touching||
-    document.querySelector('dialog[open]')||stage.querySelector(':focus-visible')||
-    panel.querySelector('a:hover')||stage.querySelector('.workHead button:hover')){
-   last=now
-  }else if(now-last>=4000)selectCard(active+1,true)
- },100)
+ rail.addEventListener('pointerleave',e=>{
+  held=false
+  if(e.pointerType==='mouse'&&preview!==active&&goal===null)selectCard(preview)
+ })
+ let last=0,frame=0
+ function animate(now){
+  frame=0
+  if(stage.inert||document.hidden){held=touching=false;last=0;return}
+  const dt=last?Math.min(.12,(now-last)/1000):0
+  last=now
+  if(!world.paused&&!opening.isConnected&&!document.querySelector('dialog[open]')){
+   if(goal!==null){
+    position+=(goal-position)*(1-Math.exp(-dt*7))
+    if(Math.abs(goal-position)<.002){position=wrap(goal);goal=null}
+    layout()
+   }else if(!held&&!touching&&!stage.querySelector(':focus-visible')&&
+            !panel.matches(':hover')&&!stage.querySelector('.workHead button:hover')){
+    position=wrap(position+dt/6)
+    layout()
+    describe(active)
+   }
+  }
+  if(!world.paused)frame=requestAnimationFrame(animate)
+ }
+ function resume(){
+  if(!frame&&!stage.inert&&!document.hidden){last=0;frame=requestAnimationFrame(animate)}
+ }
+ new MutationObserver(resume).observe(stage,{attributes:true,attributeFilter:['inert']})
+ new MutationObserver(resume).observe(document.body,{attributes:true,attributeFilter:['class']})
+ document.addEventListener('visibilitychange',resume)
+ layout()
+ resume()
  previous.onclick=()=>selectCard(preview-1)
  next.onclick=()=>selectCard(preview+1)
  stage.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-  e.preventDefault();selectCard(active+(e.key==='ArrowRight'?1:-1));rail.children[active].focus({preventScroll:true})
+  e.preventDefault();const i=wrap(active+(e.key==='ArrowRight'?1:-1));selectCard(i);rail.children[i].focus({preventScroll:true})
  }
  selectCard(initial)
  return selectCard

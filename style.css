@@ -263,13 +263,7 @@ nav a{padding:10px 0}
 @media(max-width:380px){#menu{margin-left:0}#access{font-size:.78rem;padding:10px}.actions{gap:8px}.workHead .actions{gap:6px}}
 #portfolio,#servicos{background:radial-gradient(ellipse at 55% 40%,#263548 0%,#101822 54%,#090d13 90%)}
 :is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip;overflow-clip-margin:8vh;clip-path:inset(-8% 0 -20%)}
-:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,0 16px 28px #0009;transition:transform .68s cubic-bezier(.22,.76,.22,1),opacity .4s,filter .35s;transform:translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
-:is(#projectRail,#serviceList) [data-slot="0"]{z-index:2}
-:is(#projectRail,#serviceList) [data-slot="-1"]{--x:-74%;--angle:32deg}
-:is(#projectRail,#serviceList) [data-slot="1"]{--x:74%;--angle:-32deg}
-:is(#projectRail,#serviceList) [data-slot="-2"]{--x:-130%;opacity:0}
-:is(#projectRail,#serviceList) [data-slot="2"]{--x:130%;opacity:0}
-:is(#projectRail,#serviceList) button:not([data-slot="0"]){--size:.79;filter:brightness(.68)}
+:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,0 16px 28px #0009;transition:filter .35s;transform:translateZ(var(--depth,0px)) translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
 :is(#projectRail,#serviceList) button[aria-pressed=true]{filter:none;border-color:white;z-index:3}
 :is(#projectRail,#serviceList) img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1s}
 :is(#projectRail,#serviceList) button:hover img{transform:scale(1.045)}
@@ -374,4 +368,6 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 :is(#projectRail,#serviceList)::before{content:"";position:absolute;inset:75% 0 -19%;pointer-events:none;background:radial-gradient(ellipse,#030812cb,transparent 68%)}
 .paused .studio::before,.paused .studio::after,.paused .studio .face::after,.studio[inert]::before,.studio[inert]::after,.studio[inert] .face::after{animation-play-state:paused;transition:none}
 @media(max-width:850px){.studio .reflection{opacity:.24;filter:blur(2px)}}
-:is(#projectRail,#serviceList).autoSlide button{transition-duration:1.15s,.7s,.5s}
+:is(#projectRail,#serviceList) button[aria-pressed=false]{filter:brightness(.71)}
+:is(#projectRail,#serviceList) button[aria-pressed=true]{z-index:210!important}
+#pins button{background:linear-gradient(transparent 10%,rgb(8 14 22 / var(--shade,0)) 35% 65%,transparent 90%);border-radius:50%}
