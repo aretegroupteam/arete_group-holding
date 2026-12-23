@@ -371,3 +371,60 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 :is(#projectRail,#serviceList) button[aria-pressed=false]{filter:brightness(.71)}
 :is(#projectRail,#serviceList) button[aria-pressed=true]{z-index:210!important}
 #pins button{background:linear-gradient(transparent 10%,rgb(8 14 22 / var(--shade,0)) 35% 65%,transparent 90%);border-radius:50%}
+
+/* Reserve the mobile header and footer while the scene rotates. */
+#veil{background:linear-gradient(#080e1480,transparent 24%,transparent 55%,#090e13ac 79%,#070b0fe3)}
+.side:before{inset:0}
+@media(max-aspect-ratio:1/1){
+ #grupo .side,#universo .side,#guia .side{bottom:max(10%,62px);max-height:56dvh;scrollbar-width:thin;background:linear-gradient(#0a1017b8,#090e13ee 24%)}
+ .side:before{display:none}
+ .side{padding-top:10px}
+ .side .secondary{padding:12px 6px;margin-left:6px}
+ .side .cta{padding:12px 16px}
+ #grupo .side p{line-height:1.35}
+ #verticais .gallery h2{font-size:clamp(1.52rem,6.8vw,2.6rem);margin:6px 0}
+ #verticais .gallery{top:max(10%,68px)}
+ #choices button{gap:6px}
+ #fim .caption{bottom:max(9%,60px)}
+}
+@media(max-aspect-ratio:1/1) and (max-height:700px){
+ header{height:56px}
+ #verticais .gallery{top:10%}
+ #grupo .side,#guia .side,#universo .side{max-height:54dvh;bottom:55px}
+ .side .cta,.side .secondary{font-size:.85rem;padding:11px 12px}
+ #grupo .side p{font-size:.875rem;margin:7px 0}
+ #grupo .side h2,#guia .side h2{font-size:1.65rem}
+ #serviceList,#projectRail{height:22dvh}
+ .workHead h2{font-size:1.45rem}
+ #offer p,#workSample p{font-size:.87rem}
+ #offer h3,#workSample h3{font-size:1.22rem;margin:5px 0}
+ #offer ul{margin-top:5px}
+ .spread{padding:2px 5px}
+ #current{font-size:.63rem;letter-spacing:.1em}
+ footer{font-size:.78rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #fim .caption{left:4%;right:auto;width:44%;bottom:auto;max-height:calc(100dvh - 110px);display:block;padding:0}
+ #fim h2{font-size:1.6rem;margin:0 0 8px}
+ #fim .caption button,#fim .cta{padding:8px 10px;margin:2px;font-size:.8rem;display:inline-block}
+ #fim .contacts{flex-direction:column;gap:0;font-size:.8rem}
+ #fim .contacts a{min-height:31px}
+ #grupo .side,#universo .side,#guia .side{max-height:calc(100dvh - 112px);overflow:auto;pointer-events:auto}
+ .studio .spread{display:grid;grid-template-columns:47% 50%;gap:0 3%;align-items:center;max-height:calc(100dvh - 112px)}
+ .studio .workHead{grid-column:1/-1;margin-bottom:4px}
+ .studio .workHead h2{font-size:1.5rem}
+ #serviceList,#projectRail{height:min(45vh,25vw)}
+ #serviceList button,#projectRail button{width:78%}
+ #offer,#workSample{display:block;width:100%;margin:0}
+ .studio .spread p{font-size:.8rem;line-height:1.28;margin:6px 0}
+ .studio .spread h3{font-size:1.2rem;margin:5px 0}
+ #offer ul{margin:5px 0;font-size:.7rem}
+ #offer .actions,#workSample .actions{flex-direction:row;font-size:.78rem}
+ .studio .actions .cta{padding:9px 10px;font-size:.78rem}
+}
+@media(max-aspect-ratio:1/1) and (max-height:700px){
+ #guia #goals button{font-size:.83rem;padding:6px 0}
+ #guia #answer p{font-size:.86rem;line-height:1.25}
+ #guia #answer .cta{padding:10px 12px}
+ #guia .side{padding-top:5px}
+}

@@ -120,7 +120,7 @@ function select(i){
   <small class="note">Prévia ilustrativa · ${title}</small>
   <ul>${items.map(item=>'<li>'+item+'</li>').join('')}</ul>
 `
-  if(active===1)$('#seeServices').onclick=()=>{dialog.close();location.hash='servicos'}
+  if(active===1)$('#seeServices').onclick=()=>{dialog.close();go(stops.indexOf($('#servicos')))}
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   gsap.killTweensOf('#content');gsap.set('#content',{opacity:1,y:0})
@@ -163,7 +163,7 @@ function motion(){
 }
 $('#motion').onclick=()=>{world.paused=!world.paused;motion()}
 motion()
-import('./art.js?v=fim3').then(m=>m.init(world)).catch(error=>{
+import('./art.js?v=review5').then(m=>m.init(world)).catch(error=>{
  console.warn(error)
  document.body.classList.add('lite')
  import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})
