@@ -262,11 +262,11 @@ nav a{padding:10px 0}
 }
 @media(max-width:380px){#menu{margin-left:0}#access{font-size:.78rem;padding:10px}.actions{gap:8px}.workHead .actions{gap:6px}}
 #portfolio,#servicos{background:
- radial-gradient(ellipse 26% 52% at 30% 25%,#ffebcd32,transparent),
+ radial-gradient(ellipse 26% 52% at 30% 25%,#ffebcd44,transparent),
  linear-gradient(118deg,transparent 13%,#ffebcd0a 30%,transparent 49%),
  radial-gradient(ellipse at 55% 40%,#1a2532,#0e151e 54%,#080c12 90%)}
 :is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip;overflow-clip-margin:8vh;clip-path:inset(-8% 0 -20%)}
-:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,8px 10px 16px #02040788,24px 19px 34px #01030775;transition:filter .35s;transform:translateZ(var(--depth,0px)) translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
+:is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,8px 10px 16px #020407b8,24px 19px 34px #010307a6;transition:filter .35s;transform:translateZ(var(--depth,0px)) translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
 :is(#projectRail,#serviceList) button[aria-pressed=true]{filter:none;border-color:white;z-index:3}
 :is(#projectRail,#serviceList) img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1s}
 :is(#projectRail,#serviceList) button:hover img{transform:scale(1.045)}
@@ -366,17 +366,17 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 }
 .studio .face,.studio .reflection{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .studio .face::after{content:"";position:absolute;inset:0;background:
- radial-gradient(ellipse 35% 110% at var(--glint,18%) 0%,#ffefd94d,transparent),
+ radial-gradient(ellipse 35% 110% at var(--glint,18%) 0%,#ffefd965,transparent),
  linear-gradient(113deg,transparent 34%,#e1efff18 49%,transparent 64%);
  background-size:100% 100%,250% 100%;animation:glide 12s ease-in-out infinite alternate;box-shadow:inset 1px 1px 0 rgb(255 239 217 / calc(.15 + .67 * var(--lit,0))),inset -2px -2px 6px #0003}
 @keyframes glide{from{background-position:0 0,100% 0}to{background-position:0 0,0 0}}
-.studio .reflection{top:calc(100% + 6px);bottom:auto;height:100%;transform-origin:top;transform:translateY(68%) scaleY(-.68);opacity:calc(.29 + .24 * var(--lit,0));filter:blur(2.4px);mask-image:linear-gradient(to top,#000,transparent 34%)}
+.studio .reflection{top:calc(100% + 6px);bottom:auto;height:100%;transform-origin:top;transform:translateY(68%) scaleY(-.68);opacity:calc(.33 + .29 * var(--lit,0));filter:blur(2.4px);mask-image:linear-gradient(to top,#000,transparent 34%)}
 :is(#projectRail,#serviceList)::before{content:"";position:absolute;inset:75% 0 -19%;pointer-events:none;background:
- radial-gradient(ellipse 13% 21% at 26% 56%,#ffefd963,transparent),
- radial-gradient(ellipse 34% 48% at 30% 51%,#efcfa451,transparent),
+ radial-gradient(ellipse 13% 21% at 26% 56%,#ffefd986,transparent),
+ radial-gradient(ellipse 34% 48% at 30% 51%,#efcfa46b,transparent),
  radial-gradient(ellipse 47% 41% at 70% 51%,#02050ae6,transparent)}
 .paused .studio::before,.paused .studio::after,.paused .studio .face::after,.studio[inert]::before,.studio[inert]::after,.studio[inert] .face::after{animation-play-state:paused;transition:none}
-@media(max-width:850px){.studio .reflection{opacity:calc(.23 + .16 * var(--lit,0));filter:blur(1.8px)}}
+@media(max-width:850px){.studio .reflection{opacity:calc(.27 + .19 * var(--lit,0));filter:blur(1.8px)}}
 :is(#projectRail,#serviceList) button[aria-pressed=false]{filter:brightness(.71)}
 :is(#projectRail,#serviceList) button[aria-pressed=true]{z-index:210!important}
 #pins button{background:linear-gradient(transparent 10%,rgb(8 14 22 / var(--shade,0)) 35% 65%,transparent 90%);border-radius:50%}
@@ -445,5 +445,22 @@ body:not(.paused) #serviceList button:hover .art{scale:1.045}
 :is(#serviceList,#projectRail) button::before{
  content:"";position:absolute;pointer-events:none;top:100%;left:1%;width:100%;height:18%;
  transform-origin:top left;transform:skewX(-54deg);
- background:linear-gradient(#02050ad9,transparent);filter:blur(5px)
+ background:linear-gradient(#02050af5,transparent);filter:blur(5px)
 }
+
+#answer{display:grid;min-width:0}
+#answer>div{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#answer>div button{margin-top:auto}
+#goals button{min-height:44px;line-height:1.25}
+#goals button[aria-pressed=true]{color:#fff;border-color:#f2d6aa;box-shadow:inset 0 -1px #f2d6aa;background:linear-gradient(0deg,#efd6b114,transparent)}
+#guia .side{pointer-events:auto;max-height:calc(100dvh - 174px);overflow:auto;scrollbar-width:thin}
+@media(max-aspect-ratio:1/1){
+ #guia .side{max-height:56dvh}
+ #guia #answer p{line-height:1.33;margin:12px 0}
+}
+@media(max-aspect-ratio:1/1) and (max-height:700px){
+ #guia .side{max-height:56dvh}
+ #guia #answer p{font-size:.86rem;line-height:1.25;margin:7px 0}
+ #guia #goals button{min-height:40px}
+}
+@media(orientation:landscape) and (max-height:540px){#guia .side{max-height:calc(100dvh - 112px)}}

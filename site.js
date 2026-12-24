@@ -136,10 +136,24 @@ dialog.ontouchend=e=>{const d=e.changedTouches[0];if(start&&Math.abs(d.clientX-s
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentElement.close())
 $('#access').onclick=$('#finish').onclick=()=>$('#platforms').showModal()
 $('#help').onclick=()=>$('#info').showModal()
+// Stack the recommendations in a shared grid cell so the choices never jump.
+const answers=goals.map(([,text],i)=>{
+  const row=document.createElement('div')
+  const copy=document.createElement('p'),button=document.createElement('button')
+  copy.textContent=text
+  button.className='cta'
+  button.textContent='Conhecer Arete '+data[i][0]
+  button.onclick=()=>select(i)
+  row.append(copy,button)
+  $('#answer').append(row)
+  return row
+})
 function recommend(i){
   document.querySelectorAll('#goals button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-  $('#answer').innerHTML='<p>'+goals[i][1]+'</p><button class="cta">Conhecer Arete '+data[i][0]+'</button>'
-  $('#answer button').onclick=()=>{select(i)}
+  answers.forEach((row,j)=>{
+    row.inert=i!==j
+    row.style.visibility=i===j?'visible':'hidden'
+  })
 }
 data.forEach(([name,area,,,tone,path],i)=>{
   const b=document.createElement('button')
@@ -163,7 +177,7 @@ function motion(){
 }
 $('#motion').onclick=()=>{world.paused=!world.paused;motion()}
 motion()
-import('./art.js?v=light1').then(m=>m.init(world)).catch(error=>{
+import('./art.js?v=guide2').then(m=>m.init(world)).catch(error=>{
  console.warn(error)
  document.body.classList.add('lite')
  import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})

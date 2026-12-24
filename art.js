@@ -63,10 +63,10 @@ export function init(state){
  const metal=(color,roughness=.26,metalness=.86)=>new T.MeshStandardMaterial({color,roughness,metalness,envMapIntensity:1.65})
  const bronze=metal(0x626976),stone=metal(0x201e20,.38),black=metal(0x0f1013,.28),brass=metal(0xfcc069,.18)
  const light=lit(0xffe1a4),dim=lit(0x966736)
- add(scene,new T.HemisphereLight(0xe6f0ff,0x6a6866,1.25))
+ add(scene,new T.HemisphereLight(0xe6f0ff,0x6a6866,1.12))
  // One fixed softbox casts shadows. The moving fill lights remain unshadowed.
  const sun=add(scene,new T.DirectionalLight(0xe2edff,.93),-7,12,4)
- const spot=add(scene,new T.SpotLight(0xffefd9,620,31,.82,.72,2),-6,10,-4)
+ const spot=add(scene,new T.SpotLight(0xffefd9,825,31,.82,.72,2),-6,10,-4)
  spot.target.position.set(-2,0,0)
  scene.add(spot.target)
  spot.castShadow=true
@@ -97,7 +97,7 @@ export function init(state){
      float pool=exp(-dot(delta,delta));
      float fade=exp(-.0045*dot(p,p));
      vec3 surface=mix(vec3(.004,.006,.009),vec3(.005,.008,.011),fade);
-     surface+=pool*vec3(.015,.019,.023);
+     surface+=pool*vec3(.02,.025,.031);
      // The footprint stays anchored to the floor. Its specular lobe follows the viewing angle.
      vec3 L=normalize(source-floorPos);
      vec3 V=normalize(cameraPosition-floorPos);
@@ -105,13 +105,13 @@ export function init(state){
      float spec=max(0.,dot(reflect(-L,vec3(0.,1.,0.)),V));
      vec2 foot=(p-vec2(-2.8,-.1))*vec2(.17,.21);
      float direct=.058*exp(-dot(foot,foot))+.023*pow(L.y,19.);
-     surface+=vec3(1.,.91,.80)*cone*(direct+.14*pow(spec,28.)+.25*pow(spec,155.));
-     surface+=min(reflected,vec3(1.4))*(.18+.24*grazing*grazing)*fade;
+     surface+=vec3(1.,.91,.80)*cone*(1.32*direct+.19*pow(spec,28.)+.31*pow(spec,155.));
+     surface+=min(reflected,vec3(1.4))*(.21+.27*grazing*grazing)*fade;
     `).replace('blendOverlay( base.rgb, color )','surface')
  }
  const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
  ground.rotation.x=-pi/2;add(scene,ground,0,-1.1,0)
- const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.58,depthWrite:false}),0,-1.09,0)
+ const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.70,depthWrite:false}),0,-1.09,0)
  floorShadow.rotation.x=-pi/2;floorShadow.receiveShadow=true
  const cursor=new T.Vector2(),follow=new T.Vector2()
  addEventListener('pointermove',e=>{
@@ -366,11 +366,23 @@ export function init(state){
     clearance=Math.max(clearance,lerp(1,fit,front*front))
    }
   }
+  // Keep the entire guide model inside the space beside (or above) the answer.
+  if(guide>0){
+   const sin=Math.sin(orbit),cos=Math.cos(orbit)
+   const halfWidth=Math.tan(camera.fov*pi/360)*aspect/camera.zoom
+   const available=phone ? .90 : (aspect<1.45 ? .39 : .43)
+   for(const [x,z] of positions){
+    const radius=Math.abs(x*cos-z*sin)+2.3
+    const near=(x*sin+z*cos)*Math.cos(pitch)
+    const fit=(radius/(available*halfWidth)+near)/distance
+    clearance=Math.max(clearance,lerp(1,fit,guide))
+   }
+  }
   hub.rotation.y=revolution
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
   campus.visible=stage<.995&&zoom<.95
   campus.position.y=-stage*4-zoom*3
-  key.intensity=lightLevel
+  key.intensity=1.14*lightLevel
   key.color.set(gold).lerp(tint.set(accents[eye]),zoom)
   buildings.forEach((b,i)=>{
     const [x,z]=positions[i]
