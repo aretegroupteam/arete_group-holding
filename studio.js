@@ -79,6 +79,15 @@ function studio(){
  }
  const wrap=n=>(n%total+total)%total
  const shortest=n=>wrap(n+total/2)-total/2
+ // Reserve room for the projected outer corners, including pointer tilt.
+ let railWidth,cardWidth,cardHeight
+ const bounds=new ResizeObserver(measure)
+ function measure(){
+  railWidth=rail.clientWidth
+  cardWidth=rail.firstElementChild.offsetWidth
+  cardHeight=rail.firstElementChild.offsetHeight
+  layout()
+ }
  function layout(){
   active=wrap(Math.round(position))
   Array.from(rail.children).forEach((b,i)=>{
@@ -89,7 +98,11 @@ function studio(){
    if(hidden)return
    const bend=Math.sin(Math.min(a,1.8)*.83)
    const depth=1-Math.cos(a*.92)
-   const x=Math.sign(d)*(89*bend+8*d*d+12*Math.sin(Math.min(a,1)*Math.PI)**2)
+   const desired=(89*bend+8*d*d+12*Math.sin(Math.min(a,1)*Math.PI)**2)
+   const angle=42*bend*Math.PI/180
+   const edge=(railWidth/2-7)/cardWidth
+   const limit=edge*(1+235*depth/1150)-.5*(Math.cos(angle)+edge*cardWidth/1150*Math.sin(angle))-.045*cardHeight/cardWidth
+   const x=Math.sign(d)*Math.min(desired,100*Math.max(0,limit))
    // Project the fixed upper-left light into each moving cover's local space.
    const incidence=Math.exp(-2.2*(x/100+.34)**2)
    b.style.setProperty('--x',x+'%')
@@ -120,6 +133,9 @@ function studio(){
   b.onfocus=()=>{if(b.matches(':focus-visible'))selectCard(i);else describe(i)}
   b.onclick=()=>selectCard(i);rail.append(b)
  })
+ bounds.observe(rail)
+ bounds.observe(rail.firstElementChild)
+ measure()
  let startX=null
  rail.ontouchstart=e=>{touching=true;startX=e.touches[0].clientX}
  rail.ontouchend=e=>{

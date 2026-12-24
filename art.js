@@ -109,6 +109,7 @@ export function init(state){
      float direct=.058*exp(-dot(foot,foot))+.023*pow(L.y,19.);
      surface+=vec3(1.,.91,.80)*cone*(1.32*direct+.19*pow(spec,28.)+.31*pow(spec,155.));
      surface+=min(reflected,vec3(1.4))*(.21+.27*grazing*grazing)*fade;
+     surface=mix(surface,vec3(.005605,.009721,.014444),smoothstep(26.,100.,length(p)));
     `).replace('blendOverlay( base.rgb, color )','surface')
  }
  const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
@@ -228,7 +229,7 @@ export function init(state){
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1200},(_,i)=>i%3===1?Math.random()*7:Math.random()*28-14),3))
  const flecks=add(scene,new T.Points(dust,new T.PointsMaterial({color:gold,size:.055,map:haze,opacity:.62,transparent:true,depthWrite:false})))
- const sky=glow(scene,0x8fadcb,0,1,-12,45,19,.15)
+
  const mouse=new T.Vector2(),ray=new T.Raycaster()
  const v=new V(),target=new V()
  const {lerp,clamp}=T.MathUtils
@@ -259,10 +260,10 @@ export function init(state){
     c.fillStyle='#faf1de';c.font='46px Georgia';c.fillText(name,36,64)
     c.font='23px Arial';c.fillText(field,36,101)
    })
-   const screen=mesh(scene,new T.PlaneGeometry(4.15,3.24),new T.MeshBasicMaterial({map:poster}))
+   const screen=mesh(scene,new T.PlaneGeometry(4.15,3.24),new T.MeshBasicMaterial({map:poster,transparent:true,depthWrite:false}))
    targets.push(screen);screen.userData.id=i;return screen
  }
- let revolution=0
+ let revolution=0,travel=state.progress
  let width,height,aspect,phone,time=0,frame=0,last=0,yaw=0,tilt=0,angle=0,drag,focus=-1
  function pick(e){
   if(state.covered)return -1
@@ -315,8 +316,11 @@ export function init(state){
   flecks.rotation.y=time*.009+yaw*.12
   const view=state.view
   const moving=state.paused?1:1-Math.exp(-dt*8)
+  const previous=travel
+  travel=lerp(travel,state.progress,moving)
+  const progress=travel,step=Math.abs(previous-travel)
   stage=lerp(stage,view.exhibit,moving)
-  azimuth=lerp(azimuth,view.orbit,moving)
+  azimuth=lerp(azimuth,view.orbit*stage,moving)
   elevation=lerp(elevation,view.elevation,moving)
   span=lerp(span,view.range,moving)
   offset=lerp(offset,view.offset,moving)
@@ -335,29 +339,26 @@ export function init(state){
   const eye=focus<0?0:focus
   const pitch=lerp(elevation+tilt+(phone?.026:0)*front,[.28,.34,.21,.37][eye],zoom)
   const distance=lerp(dist,phone?Math.max(20,8.8/aspect):Math.max(10,14/aspect),zoom)*camera.zoom
-  // Orbit the fixed pedestals. Return along the shortest arc for the editorial views.
-  const end=T.MathUtils.smoothstep(state.progress,6,7)
-  const groupView=(1-T.MathUtils.smoothstep(Math.abs(state.progress-1),0,1))*front
-  const orbiting=(state.progress<2.04||state.progress>5.96)&&state.focus<0
-  if(orbiting){
-   if(!state.paused&&!drag&&!document.getElementById('opening')&&!document.querySelector('dialog[open]')){
-    revolution=(revolution+Math.min(.2,elapsed)*tau/(44+10*groupView+8*Math.max(0,1-Math.min(Math.abs(state.progress-2),Math.abs(state.progress-6)))))%tau
-   }
-  }else{
-   revolution=lerp(Math.atan2(Math.sin(revolution),Math.cos(revolution)),0,moving)
+  // Keep one continuous camera phase. The gallery follows it to stay readable.
+  const end=T.MathUtils.smoothstep(progress,6,7)
+  const groupView=(1-T.MathUtils.smoothstep(Math.abs(progress-1),0,1))*front
+  if(!state.paused&&!drag&&state.focus<0&&!document.getElementById('opening')&&!document.querySelector('dialog[open]')){
+   const reading=Math.max(0,1-Math.min(Math.abs(progress-2),Math.abs(progress-6)))
+   const cruise=tau/(44+10*groupView+8*reading)
+   revolution=(revolution+Math.min(.1,elapsed)*cruise+Math.min(step*(phone?.16:.22),dt*.52))%tau
   }
-  const drift=.105*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)*Math.min(1,state.progress)*(1-end)
+  const drift=.105*Math.sin(time*.43)*(1-zoom)*(1-.65*stage)*Math.min(1,progress)*(1-end)
   const orbit=lerp(azimuth,[-.34,.44,.31,-.43][eye],zoom)+yaw+drift+revolution
-  const diagonal=Math.sin(2*orbit)**2*front*Math.max(0,1-state.progress)
+  const diagonal=Math.sin(2*orbit)**2*front*Math.max(0,1-progress)
   const compact=phone&&height<700
-  const intro=front*Math.max(0,1-state.progress)
+  const intro=front*Math.max(0,1-progress)
   let clearance=1+(phone ? .26 : .23)*diagonal+end*(phone ? .42 : .085)
     +groupView*(phone ? (compact ? .98 : .68) : .34)
     -intro*(phone ? (compact ? 0 : .045) : .04)
   // Fit all four rims, including the nearest one, through a full revolution.
-  const guide=front*Math.max(0,1-Math.abs(state.progress-6))
-  const ecosystem=front*Math.max(0,1-Math.abs(state.progress-2))
-  if(phone && front>0 && state.progress<2){
+  const guide=front*Math.max(0,1-Math.abs(progress-6))
+  const ecosystem=front*Math.max(0,1-Math.abs(progress-2))
+  if(phone && front>0 && progress<2){
    const sin=Math.sin(orbit),cos=Math.cos(orbit)
    const halfWidth=Math.tan(camera.fov*pi/360)*aspect/camera.zoom
    const reach=1-.21*groupView
@@ -387,15 +388,16 @@ export function init(state){
    clearance=lerp(clearance,Math.max(1,fit/distance),editorial)
   }
   hub.rotation.y=revolution
-  hub.scale.setScalar(Math.max(.001,1-stage*1.6))
+  hub.scale.setScalar(Math.max(.001,1-T.MathUtils.smoothstep(stage,0,.66)))
   campus.visible=stage<.995&&zoom<.95
   campus.position.y=-stage*4-zoom*3
   key.intensity=1.14*lightLevel
   key.color.set(gold).lerp(tint.set(accents[eye]),zoom)
+  const sinPhase=Math.sin(revolution),cosPhase=Math.cos(revolution)
   buildings.forEach((b,i)=>{
     const [x,z]=positions[i]
     const reveal=clamp((zoom-.12)*1.8,0,1)
-    badges[i].rotation.y=revolution
+    b.rotation.y=revolution
     badges[i].visible=reveal<.995
     badges[i].scale.setScalar(1-reveal)
     architectures[i].visible=reveal>.005
@@ -404,9 +406,9 @@ export function init(state){
     const gz=phone?(i<2?-2:2):0
     const reach=1-.21*groupView
     roads[i].scale.z=reach
-    b.position.set(lerp(x*reach,gx,stage),phone?stage*(i<2?3.16:-2.8):0,lerp(z*reach,gz,stage))
+    b.position.set(lerp(x*reach,gx*cosPhase+gz*sinPhase,stage),phone?stage*(i<2?3.16:-2.8):0,lerp(z*reach,gz*cosPhase-gx*sinPhase,stage))
     if(i!==focus)b.position.y-=zoom*11
-    const retreat=Math.max(0,1-Math.abs(state.progress-1))*(1-zoom)
+    const retreat=Math.max(0,1-Math.abs(progress-1))*(1-zoom)
     b.scale.setScalar(1-retreat*.46-end*.32)
     b.position.y-=retreat*.13+end*.09
     if(details[i]){
@@ -416,8 +418,11 @@ export function init(state){
     if(stage>.08&&!surfaces[i])surfaces[i]=panel(i)
     if(surfaces[i]){
      const screen=surfaces[i]
-     screen.visible=stage>.25&&zoom<.7
-     screen.position.copy(b.position);screen.position.z-=2
+     screen.material.opacity=T.MathUtils.smoothstep(stage,.56,.96)*(1-T.MathUtils.smoothstep(zoom,0,.4))
+     screen.visible=screen.material.opacity>.01
+     screen.rotation.y=revolution
+     screen.position.copy(b.position)
+     screen.translateZ(-2)
      screen.position.y+=2.8-(1-stage)*6-zoom*7
      screen.scale.setScalar(phone?(height<700?.87:1.05):1)
     }
@@ -467,7 +472,7 @@ export function init(state){
   })
   if(state.focus>=0)mouse.set(0,0)
   renderer.render(scene,camera)
-  if(!state.paused&&!state.covered)draw()
+  if(!state.paused&&(!state.covered||Math.abs(travel-state.progress)>.001))draw()
  }
  new ResizeObserver(draw).observe(guidePanel)
  new ResizeObserver(draw).observe(ecoPanel)

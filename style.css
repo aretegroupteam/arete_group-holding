@@ -265,7 +265,7 @@ nav a{padding:10px 0}
  radial-gradient(ellipse 26% 52% at 30% 25%,#ffebcd44,transparent),
  linear-gradient(118deg,transparent 13%,#ffebcd0a 30%,transparent 49%),
  radial-gradient(ellipse at 55% 40%,#1a2532,#0e151e 54%,#080c12 90%)}
-:is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip;overflow-clip-margin:8vh;clip-path:inset(-8% 0 -20%)}
+:is(#projectRail,#serviceList){position:relative;display:grid;place-items:center;height:min(37vh,27vw);perspective:1150px;touch-action:pan-y;overflow:clip;overflow-clip-margin:8vh;clip-path:inset(-14% -4px -20%)}
 :is(#projectRail,#serviceList) button{position:absolute;width:43%;height:85%;overflow:visible;border-radius:12px;border:1px solid #becbd89c;box-shadow:0 3px 0 #536071,8px 10px 16px #020407b8,24px 19px 34px #010307a6;transition:filter .35s;transform:translateZ(var(--depth,0px)) translateX(var(--x,0%)) rotateY(calc(var(--angle,0deg) + var(--yaw,0deg))) rotateX(var(--pitch,0deg)) scale(var(--size,1));color:white;background:#0a111b}
 :is(#projectRail,#serviceList) button[aria-pressed=true]{filter:none;border-color:white;z-index:3}
 :is(#projectRail,#serviceList) img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1s}
