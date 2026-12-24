@@ -89,7 +89,12 @@ function studio(){
    if(hidden)return
    const bend=Math.sin(Math.min(a,1.8)*.83)
    const depth=1-Math.cos(a*.92)
-   b.style.setProperty('--x',(Math.sign(d)*(89*bend+8*d*d+12*Math.sin(Math.min(a,1)*Math.PI)**2))+'%')
+   const x=Math.sign(d)*(89*bend+8*d*d+12*Math.sin(Math.min(a,1)*Math.PI)**2)
+   // Project the fixed upper-left light into each moving cover's local space.
+   const incidence=Math.exp(-2.2*(x/100+.34)**2)
+   b.style.setProperty('--x',x+'%')
+   b.style.setProperty('--glint',(18-x*.88)+'%')
+   b.style.setProperty('--lit',incidence.toFixed(3))
    b.style.setProperty('--angle',(-Math.sign(d)*42*bend)+'deg')
    b.style.setProperty('--depth',(-235*depth)+'px')
    b.style.opacity=Math.min(1,(1.96-a)*1.65)
