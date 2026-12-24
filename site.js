@@ -163,7 +163,7 @@ function motion(){
 }
 $('#motion').onclick=()=>{world.paused=!world.paused;motion()}
 motion()
-import('./art.js?v=review5').then(m=>m.init(world)).catch(error=>{
+import('./art.js?v=light1').then(m=>m.init(world)).catch(error=>{
  console.warn(error)
  document.body.classList.add('lite')
  import('./fallback.js').then(m=>m.showDirectory()).catch(()=>{})

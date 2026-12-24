@@ -45,7 +45,7 @@ function glow(p,color,x,y,z,w,h,opacity){
 export function init(state){
  const canvas=document.querySelector('canvas')
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
- renderer.shadowMap.enabled=innerWidth>900
+ renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.24,440)
  scene.background=new T.Color(0x111920)
@@ -64,23 +64,27 @@ export function init(state){
  const bronze=metal(0x626976),stone=metal(0x201e20,.38),black=metal(0x0f1013,.28),brass=metal(0xfcc069,.18)
  const light=lit(0xffe1a4),dim=lit(0x966736)
  add(scene,new T.HemisphereLight(0xe6f0ff,0x6a6866,1.25))
- const sun=add(scene,new T.DirectionalLight(0xf7f6f4,1.8),-7,12,4)
- sun.castShadow=true
- sun.shadow.mapSize.set(1024,1024)
- Object.assign(sun.shadow.camera,{left:-10,right:10,top:9,bottom:-9,near:.3,far:34})
- sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.normalBias=.026
- scene.add(sun.target)
+ // One fixed softbox casts shadows. The moving fill lights remain unshadowed.
+ const sun=add(scene,new T.DirectionalLight(0xe2edff,.93),-7,12,4)
+ const spot=add(scene,new T.SpotLight(0xffefd9,620,31,.82,.72,2),-6,10,-4)
+ spot.target.position.set(-2,0,0)
+ scene.add(spot.target)
+ spot.castShadow=true
+ const shadowSize=innerWidth>900?1024:512
+ spot.shadow.mapSize.set(shadowSize,shadowSize)
+ spot.shadow.camera.near=1
+ spot.shadow.normalBias=.028
+ spot.shadow.bias=-.00024
  const key=add(scene,new T.PointLight(0xd5e1f4,22,13),0,6,3)
  const steel=metal(0x475463,.31),glass=metal(0x1b2c3a,.15,.72),ivory=metal(0xb1b6bb,.41,.42)
  const warm=lit(0xffdba0),pale=lit(0x978367)
  // A satin floor keeps fine edges near the pedestals and diffuses grazing reflections.
  const mirror=Reflector.ReflectorShader
  const mirrorShader={...mirror,
-  uniforms:{...mirror.uniforms,studioLight:{value:new T.Vector2()},pixel:{value:new T.Vector2()}},
+  uniforms:{...mirror.uniforms,source:{value:spot.position},studioLight:{value:new T.Vector2()},pixel:{value:new T.Vector2()}},
   vertexShader:mirror.vertexShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 floorPos;')
     .replace('vUv = textureMatrix','floorPos = (modelMatrix * vec4(position,1.)).xyz; vUv = textureMatrix'),
-  fragmentShader:mirror.fragmentShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 floorPos; uniform vec2 studioLight, pixel;')
+  fragmentShader:mirror.fragmentShader.replace('varying vec4 vUv;', 'varying vec4 vUv; varying vec3 floorPos; uniform vec2 studioLight, pixel; uniform vec3 source;')
     .replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
      vec2 uv = vUv.xy / vUv.w;
      vec2 p = floorPos.xz;
@@ -94,12 +98,20 @@ export function init(state){
      float fade=exp(-.0045*dot(p,p));
      vec3 surface=mix(vec3(.004,.006,.009),vec3(.005,.008,.011),fade);
      surface+=pool*vec3(.015,.019,.023);
+     // The footprint stays anchored to the floor. Its specular lobe follows the viewing angle.
+     vec3 L=normalize(source-floorPos);
+     vec3 V=normalize(cameraPosition-floorPos);
+     float cone=smoothstep(.682,.974,dot(L,normalize(source-vec3(-2.,0.,0.))));
+     float spec=max(0.,dot(reflect(-L,vec3(0.,1.,0.)),V));
+     vec2 foot=(p-vec2(-2.8,-.1))*vec2(.17,.21);
+     float direct=.058*exp(-dot(foot,foot))+.023*pow(L.y,19.);
+     surface+=vec3(1.,.91,.80)*cone*(direct+.14*pow(spec,28.)+.25*pow(spec,155.));
      surface+=min(reflected,vec3(1.4))*(.18+.24*grazing*grazing)*fade;
     `).replace('blendOverlay( base.rgb, color )','surface')
  }
  const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
  ground.rotation.x=-pi/2;add(scene,ground,0,-1.1,0)
- const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.32,depthWrite:false}),0,-1.09,0)
+ const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.58,depthWrite:false}),0,-1.09,0)
  floorShadow.rotation.x=-pi/2;floorShadow.receiveShadow=true
  const cursor=new T.Vector2(),follow=new T.Vector2()
  addEventListener('pointermove',e=>{
@@ -272,7 +284,6 @@ export function init(state){
  canvas.onpointerleave=canvas.onpointercancel=()=>{state.hover=-1;drag=null;mouse.set(0,0);draw()}
  function resize(){
   width=innerWidth;height=innerHeight;aspect=width/height;phone=aspect<=1
-  renderer.shadowMap.enabled=width>900
   renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.4:1.65,2100/width))
   renderer.setSize(width,height,false)
   const ratio=Math.min(1,Math.sqrt((phone?310000:960000)/(width*height)))
