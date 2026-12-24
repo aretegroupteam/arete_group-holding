@@ -66,9 +66,11 @@ export function init(state){
  add(scene,new T.HemisphereLight(0xe6f0ff,0x6a6866,1.12))
  // One fixed softbox casts shadows. The moving fill lights remain unshadowed.
  const sun=add(scene,new T.DirectionalLight(0xe2edff,.93),-7,12,4)
- const spot=add(scene,new T.SpotLight(0xffefd9,825,31,.82,.72,2),-6,10,-4)
+ const spot=add(scene,new T.SpotLight(0xffefd9,920,31,.79,.74,2),-6,10,-4)
  spot.target.position.set(-2,0,0)
  scene.add(spot.target)
+ // Cool edge opposite the warm key, without another shadow pass.
+ add(scene,new T.DirectionalLight(0xbad8ff,.52),7,3,-6)
  spot.castShadow=true
  const shadowSize=innerWidth>900?1024:512
  spot.shadow.mapSize.set(shadowSize,shadowSize)
@@ -101,7 +103,7 @@ export function init(state){
      // The footprint stays anchored to the floor. Its specular lobe follows the viewing angle.
      vec3 L=normalize(source-floorPos);
      vec3 V=normalize(cameraPosition-floorPos);
-     float cone=smoothstep(.682,.974,dot(L,normalize(source-vec3(-2.,0.,0.))));
+     float cone=smoothstep(.704,.979,dot(L,normalize(source-vec3(-2.,0.,0.))));
      float spec=max(0.,dot(reflect(-L,vec3(0.,1.,0.)),V));
      vec2 foot=(p-vec2(-2.8,-.1))*vec2(.17,.21);
      float direct=.058*exp(-dot(foot,foot))+.023*pow(L.y,19.);
@@ -111,7 +113,7 @@ export function init(state){
  }
  const ground=new Reflector(new T.PlaneGeometry(240,240),{shader:mirrorShader,textureWidth:1,textureHeight:1,clipBias:.003,multisample:0})
  ground.rotation.x=-pi/2;add(scene,ground,0,-1.1,0)
- const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.70,depthWrite:false}),0,-1.09,0)
+ const floorShadow=mesh(scene,ground.geometry,new T.ShadowMaterial({opacity:.74,depthWrite:false}),0,-1.09,0)
  floorShadow.rotation.x=-pi/2;floorShadow.receiveShadow=true
  const cursor=new T.Vector2(),follow=new T.Vector2()
  addEventListener('pointermove',e=>{
@@ -282,6 +284,9 @@ export function init(state){
   drag=null
  }
  canvas.onpointerleave=canvas.onpointercancel=()=>{state.hover=-1;drag=null;mouse.set(0,0);draw()}
+ const guidePanel=document.querySelector('#guia .side')
+ const ecoPanel=document.querySelector('#universo .side')
+ const header=document.querySelector('header')
  function resize(){
   width=innerWidth;height=innerHeight;aspect=width/height;phone=aspect<=1
   renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.4:1.65,2100/width))
@@ -333,10 +338,10 @@ export function init(state){
   // Orbit the fixed pedestals. Return along the shortest arc for the editorial views.
   const end=T.MathUtils.smoothstep(state.progress,6,7)
   const groupView=(1-T.MathUtils.smoothstep(Math.abs(state.progress-1),0,1))*front
-  const orbiting=(state.progress<1.04||state.progress>6.96)&&state.focus<0
+  const orbiting=(state.progress<2.04||state.progress>5.96)&&state.focus<0
   if(orbiting){
    if(!state.paused&&!drag&&!document.getElementById('opening')&&!document.querySelector('dialog[open]')){
-    revolution=(revolution+Math.min(.2,elapsed)*tau/(44+10*groupView))%tau
+    revolution=(revolution+Math.min(.2,elapsed)*tau/(44+10*groupView+8*Math.max(0,1-Math.min(Math.abs(state.progress-2),Math.abs(state.progress-6)))))%tau
    }
   }else{
    revolution=lerp(Math.atan2(Math.sin(revolution),Math.cos(revolution)),0,moving)
@@ -352,10 +357,7 @@ export function init(state){
   // Fit all four rims, including the nearest one, through a full revolution.
   const guide=front*Math.max(0,1-Math.abs(state.progress-6))
   const ecosystem=front*Math.max(0,1-Math.abs(state.progress-2))
-  if(phone){
-   clearance+=guide*(compact?.54:.31)+ecosystem*(compact?.37:.09)
-  }
-  if(phone && front>0 && state.progress<3){
+  if(phone && front>0 && state.progress<2){
    const sin=Math.sin(orbit),cos=Math.cos(orbit)
    const halfWidth=Math.tan(camera.fov*pi/360)*aspect/camera.zoom
    const reach=1-.21*groupView
@@ -366,17 +368,23 @@ export function init(state){
     clearance=Math.max(clearance,lerp(1,fit,front*front))
    }
   }
-  // Keep the entire guide model inside the space beside (or above) the answer.
-  if(guide>0){
-   const sin=Math.sin(orbit),cos=Math.cos(orbit)
-   const halfWidth=Math.tan(camera.fov*pi/360)*aspect/camera.zoom
-   const available=phone ? .90 : (aspect<1.45 ? .39 : .43)
-   for(const [x,z] of positions){
-    const radius=Math.abs(x*cos-z*sin)+2.3
-    const near=(x*sin+z*cos)*Math.cos(pitch)
-    const fit=(radius/(available*halfWidth)+near)/distance
-    clearance=Math.max(clearance,lerp(1,fit,guide))
+  // Frame the entire swept volume, not just the currently visible angle.
+  const editorial=guide+ecosystem
+  let centerY=.5
+  if(editorial>0){
+   const panel=guide>ecosystem?guidePanel:ecoPanel
+   const tangent=Math.tan(camera.fov*pi/360)/camera.zoom
+   const radius=10.2
+   const halfWidth=tangent*aspect*(phone ? .91 : aspect<1.45 ? .39 : .43)
+   let fit=radius*Math.hypot(1/halfWidth,Math.cos(pitch))+1.2
+   if(phone){
+    const top=header.offsetHeight+6,bottom=panel.offsetTop-10
+    const band=Math.max(90,bottom-top)
+    const extent=radius*Math.sin(pitch)+2.15*Math.cos(pitch)
+    fit=Math.max(fit,extent*height/(band*tangent)+radius*Math.cos(pitch)+1)
+    centerY=(top+bottom)/(2*height)
    }
+   clearance=lerp(clearance,Math.max(1,fit/distance),editorial)
   }
   hub.rotation.y=revolution
   hub.scale.setScalar(Math.max(.001,1-stage*1.6))
@@ -421,7 +429,7 @@ export function init(state){
     if(zoom<.17||state.paused)detailTarget.copy(b.position)
     else detailTarget.lerp(b.position,moving)
   }
-  target.set(0,lerp(.42,1.55,stage),0)
+  target.set(0,lerp(.42,1.55,stage)+editorial*.82,0)
   target.lerp(v.copy(detailTarget).setY(detailTarget.y+1.15),zoom)
   const lx=follow.x*5+Math.sin(time*.39)*2.1
   const lz=follow.y*3+Math.cos(time*.34)*1.05
@@ -434,8 +442,8 @@ export function init(state){
   camera.lookAt(target)
   const landscape=height<=540&&!phone
   const side=lerp(vertical-(phone?0:.02*groupView)+(landscape?.24*end:0),phone?0:-.19,zoom)
-  const up=(phone?(compact?.018*guide-.042*ecosystem:-.043*ecosystem):0)+end*(phone ? .09 : landscape ? -.07 : .038)+groupView*(phone ? (compact ? .043 : .011) : 0)+lerp(lerp(phone?.132:.091,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
-  camera.setViewOffset(width,height,-side*width,height*lerp(up,-.045,stage*(1-zoom)),width,height)
+  const up=end*(phone ? .09 : landscape ? -.07 : .038)+groupView*(phone ? (compact ? .043 : .011) : 0)+lerp(lerp(phone?.132:.091,phone?.22:0,Math.min(1,Math.abs(offset)*5)),phone?.28:0,zoom)
+  camera.setViewOffset(width,height,-side*width,height*lerp(lerp(up,-.045,stage*(1-zoom)),.5-centerY,phone?editorial:0),width,height)
   camera.updateMatrixWorld()
   buildings.forEach((b,i)=>{
     const on=state.hover===i&&state.focus<0
@@ -461,6 +469,8 @@ export function init(state){
   renderer.render(scene,camera)
   if(!state.paused&&!state.covered)draw()
  }
+ new ResizeObserver(draw).observe(guidePanel)
+ new ResizeObserver(draw).observe(ecoPanel)
  state.draw=draw
  addEventListener('resize',resize)
  document.addEventListener('visibilitychange',draw)
